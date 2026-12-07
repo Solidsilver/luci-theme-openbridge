@@ -143,6 +143,7 @@ return baseclass.extend({
 			tabContainer.innerHTML = '';
 			tabContainer.style.display = 'none';
 		}
+		this._activeTabTitle = null;
 
 		if (dispatchpath.length >= 3) {
 			for (let i = 0; i < 3 && node; i++) {
@@ -156,6 +157,56 @@ return baseclass.extend({
 		}
 
 		this.updateTopBarMeta(tree);
+		this.watchDuplicateTitle();
+	},
+
+	/*
+	 * Pages with tabs show their name three times: breadcrumb leaf, active tab
+	 * and the view's own <h2>. Visually hide the h2 when it repeats the active
+	 * tab label (kept in the accessibility tree via .ob-title-dup so the
+	 * page still has a heading). Pages without tabs are left alone. Views
+	 * render asynchronously and may re-render, so keep watching #maincontent.
+	 */
+	watchDuplicateTitle() {
+		const main = document.querySelector('#maincontent') || document.querySelector('#view');
+		const tabLabel = this._activeTabTitle;
+
+		if (this._titleObserver) {
+			this._titleObserver.disconnect();
+			this._titleObserver = null;
+		}
+
+		const normalize = (text) => String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+		const wanted = normalize(tabLabel);
+
+		const check = () => {
+			if (!main) return;
+			const h2 = main.querySelector('h2');
+			main.querySelectorAll('h2.ob-title-dup').forEach((el) => {
+				if (el !== h2 || !wanted || normalize(el.textContent) !== wanted) {
+					el.classList.remove('ob-title-dup');
+				}
+			});
+			if (!h2 || !wanted) return;
+			if (normalize(h2.textContent) === wanted) {
+				h2.classList.add('ob-title-dup');
+			}
+		};
+
+		check();
+
+		if (main && wanted && typeof MutationObserver === 'function') {
+			let queued = false;
+			this._titleObserver = new MutationObserver(() => {
+				if (queued) return;
+				queued = true;
+				Promise.resolve().then(() => {
+					queued = false;
+					check();
+				});
+			});
+			this._titleObserver.observe(main, { childList: true, subtree: true, characterData: true });
+		}
 	},
 
 	renderTabMenu(tree, url, level) {
@@ -179,6 +230,7 @@ return baseclass.extend({
 
 			if (isActive) {
 				activeNode = child;
+				this._activeTabTitle = _(child.title);
 			}
 		});
 
