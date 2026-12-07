@@ -1,0 +1,145 @@
+{#
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2012 David Menting <david@nut-bolt.nl>
+ Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+ Copyright 2026 luci-theme-openbridge contributors
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="darkreader-lock">
+		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
+		<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23002843'/%3E%3Cg transform='translate(64 64) scale(0.75)'%3E%3Cpath d='m255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3' fill='%2300ace2'/%3E%3Cpath d='m384.2 208.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+		<script>
+			(function () {
+				var pref = 'auto';
+				try {
+					pref = localStorage.getItem('obc-theme-pref') || 'auto';
+				} catch (e) {}
+				var valid = { bright: 1, day: 1, dusk: 1, night: 1 };
+				var palette = valid[pref]
+					? pref
+					: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dusk' : 'day');
+				var dark = palette === 'dusk' || palette === 'night';
+				var root = document.documentElement;
+				root.setAttribute('data-obc-theme', palette);
+				root.setAttribute('data-darkmode', dark ? 'true' : 'false');
+				root.setAttribute('data-obc-theme-pref', pref);
+				root.style.colorScheme = dark ? 'dark' : 'light';
+			})();
+		</script>
+		<link rel="stylesheet" href="{{ media }}/cascade.css">
+		{% if (dispatched?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ dispatched.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+		<script type="module" src="{{ media }}/openbridge-shell.js"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }}{{ body_class ? ` ${body_class}` : '' }}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
+		{% if (!blank_page): %}
+		<script>
+			(function () {
+				try {
+					if (window.innerWidth >= 960 && localStorage.getItem('ob-sidebar-collapsed') === 'true') {
+						document.body.classList.add('ob-sidebar-collapsed');
+					}
+				} catch (e) {}
+			})();
+		</script>
+
+		<obc-top-bar
+			id="ob-topbar"
+			apptitle="{{ entityencode(striptags(boardinfo.hostname ?? 'OpenWrt'), true) }}"
+			pagename="{{ entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true) }}"
+			showappicon
+			showdimmingbutton
+			dimmingbuttonbreakpointpx="0"
+			appbuttonbreakpointpx="0"
+			appiconbreakpointpx="0"
+			apptitlebreakpointpx="420"
+		>
+			<svg slot="app-icon" class="ob-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path d="m255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3m211.6-9.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z"/></svg>
+			<div id="indicators" slot="alerts"></div>
+		</obc-top-bar>
+
+		<div id="ob-brilliance-popover" hidden>
+			<obc-brilliance-menu
+				id="ob-brilliance-menu"
+				variant="compact"
+				showadditionalscreencontrols
+			>
+				<obc-toggle-switch
+					id="ob-auto-theme-toggle"
+					slot="additional-screen-controls"
+					label="{{ entityencode(_('Auto (Match OS)'), true) }}"
+					hasdescription
+					description="{{ entityencode(_('Day / Dusk by system theme'), true) }}"
+				></obc-toggle-switch>
+			</obc-brilliance-menu>
+		</div>
+
+		<div id="ob-shell">
+			<aside id="ob-sidebar" aria-label="{{ entityencode(_('Navigation'), true) }}">
+				<div id="ob-nav-search">
+					<input
+						id="ob-nav-filter"
+						type="search"
+						placeholder="{{ entityencode(_('Filter menu…'), true) }}"
+						autocomplete="off"
+						spellcheck="false"
+						aria-label="{{ entityencode(_('Filter navigation'), true) }}"
+					>
+				</div>
+				<nav id="topmenu" style="display:none" aria-label="{{ entityencode(_('Main menu'), true) }}"></nav>
+			</aside>
+
+			<div id="ob-sidebar-backdrop" aria-hidden="true"></div>
+
+			<div id="ob-main">
+				<div id="maincontent" class="container">
+					{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+						<div class="alert-message warning">
+							<h4>{{ _('No password set!') }}</h4>
+							<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+							{% if (dispatcher.lookup("admin/system/admin")): %}
+							<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+							{% endif %}
+						</div>
+					{% endif %}
+
+					{% if (boardinfo.rootfs_type == "initramfs"): %}
+						<div class="alert-message warning">
+							<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+							<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+							{% if (dispatcher.lookup("admin/system/flash")): %}
+							<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+							{% endif %}
+						</div>
+					{% endif %}
+
+					<noscript>
+						<div class="alert-message warning">
+							<h4>{{ _('JavaScript required!') }}</h4>
+							<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+						</div>
+					</noscript>
+
+					<div id="tabmenu" style="display:none"></div>
+		{% endif %}

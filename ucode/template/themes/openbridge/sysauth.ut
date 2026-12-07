@@ -1,0 +1,158 @@
+{#
+ Copyright 2022 Jo-Philipp Wich <jo@mein.io>
+ Copyright 2026 luci-theme-openbridge contributors
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	const boardinfo = ubus.call('system', 'board') ?? {};
+-%}
+
+{% include('header', { blank_page: true, body_class: 'ob-login-page' }) %}
+
+<div class="ob-login-shell">
+	<header class="ob-login-topbar">
+		<div class="ob-login-topbar-brand">
+			<svg class="ob-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path d="m255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3m211.6-9.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z"/></svg>
+			<span>{{ striptags(boardinfo.hostname ?? 'OpenWrt') }}</span>
+		</div>
+		<div class="ob-login-topbar-actions">
+			<obc-icon-button
+				id="ob-login-dimming-btn"
+				variant="flat"
+				aria-label="{{ entityencode(_('Display palette'), true) }}"
+			>
+				<obi-palette-day-night-iec></obi-palette-day-night-iec>
+			</obc-icon-button>
+		</div>
+	</header>
+
+	<div id="ob-brilliance-popover" hidden>
+		<obc-brilliance-menu
+			id="ob-brilliance-menu"
+			variant="compact"
+			showadditionalscreencontrols
+		>
+			<obc-toggle-switch
+				id="ob-auto-theme-toggle"
+				slot="additional-screen-controls"
+				label="{{ entityencode(_('Auto (Match OS)'), true) }}"
+				hasdescription
+				description="{{ entityencode(_('Day / Dusk by system theme'), true) }}"
+			></obc-toggle-switch>
+		</obc-brilliance-menu>
+	</div>
+
+	<main id="maincontent" class="ob-login-stage">
+		<section class="ob-login-card">
+			<div class="ob-login-header">
+				<div class="ob-login-badge" aria-hidden="true">
+					<svg class="ob-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path d="m255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3m211.6-9.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z"/></svg>
+				</div>
+				<div class="ob-login-title-group">
+					<h1 class="ob-login-title">{{ _('Authorization Required') }}</h1>
+					<p class="ob-login-subtitle">
+						{{ striptags(boardinfo.hostname ?? 'OpenWrt') }}{{ boardinfo.model ? ` · ${striptags(boardinfo.model)}` : '' }}
+					</p>
+				</div>
+			</div>
+
+			<div class="ob-login-body">
+				<noscript>
+					<div class="alert-message warning">
+						<h4>{{ _('JavaScript required!') }}</h4>
+						<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+					</div>
+				</noscript>
+
+				{% if (auth_message): %}
+				<div class="alert-message{% if (auth_plugin): %} warning{% endif %}">
+					{{ auth_message }}
+				</div>
+				{% elif (fuser): %}
+				<div class="alert-message error">
+					{{ _('Invalid username and/or password! Please try again.') }}
+				</div>
+				{% endif %}
+
+				<form method="post" class="cbi-map">
+					<div class="cbi-section">
+						<div class="cbi-section-node">
+							<div class="cbi-value">
+								<label class="cbi-value-title" for="luci_username">{{ _('Username') }}</label>
+								<div class="cbi-value-field">
+									<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser, true) }}">
+								</div>
+							</div>
+							<div class="cbi-value">
+								<label class="cbi-value-title" for="luci_password">{{ _('Password') }}</label>
+								<div class="cbi-value-field">
+									<input name="luci_password" id="luci_password" type="password" autocomplete="current-password">
+								</div>
+							</div>
+							{% if (auth_fields): %}
+								{% for (let field in auth_fields): %}
+									<div class="cbi-value">
+										<label class="cbi-value-title" for="{{ field.name }}">{{ _(field.label ?? field.name) }}</label>
+										<div class="cbi-value-field">
+											<input
+												name="{{ field.name }}"
+												id="{{ field.name }}"
+												type="{{ field.type ?? 'text' }}"
+												{% if (field.placeholder): %}placeholder="{{ field.placeholder }}"{% endif %}
+												{% if (field.inputmode): %}inputmode="{{ field.inputmode }}"{% endif %}
+												{% if (field.pattern): %}pattern="{{ field.pattern }}"{% endif %}
+												{% if (field.maxlength): %}maxlength="{{ field.maxlength }}"{% endif %}
+												{% if (field.autocomplete): %}autocomplete="{{ field.autocomplete }}"{% endif %}
+												{% if (field.required): %}required{% endif %}
+											>
+										</div>
+									</div>
+								{% endfor %}
+							{% endif %}
+							{% if (auth_html): %}
+								<div class="cbi-value">
+									{{ auth_html }}
+								</div>
+							{% endif %}
+							{% if (auth_assets): %}
+								{% for (let asset in auth_assets): %}
+									{% if (asset.type == 'script'): %}
+										<script src="{{ asset.src }}"></script>
+									{% endif %}
+								{% endfor %}
+							{% endif %}
+						</div>
+					</div>
+
+					<button type="submit" class="btn cbi-button cbi-button-positive important ob-login-submit">{{ _('Log in') }}</button>
+				</form>
+			</div>
+		</section>
+	</main>
+
+	<footer class="ob-login-footer">
+		<span>
+			Powered by
+			<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
+				{{ version.luciname }} ({{ version.luciversion }})</a>
+			/
+			<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
+				{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+		</span>
+	</footer>
+</div>
+
+<script>
+	(function () {
+		var userEl = document.getElementById('luci_username');
+		var passEl = document.getElementById('luci_password');
+		if (userEl && userEl.value && passEl) {
+			passEl.focus();
+		} else if (userEl) {
+			userEl.focus();
+		}
+	})();
+</script>
+
+{% include('footer', { blank_page: true }) %}
