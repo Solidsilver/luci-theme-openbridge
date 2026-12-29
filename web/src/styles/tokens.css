@@ -1,0 +1,171 @@
+/*
+ * OpenBridge semantic token aliases, local Noto Sans font-face,
+ * LuCI compatibility CSS variables, and tool-grade dense spacing/type scale.
+ *
+ * Every OpenBridge custom property referenced here is verified against
+ * @oicl/openbridge-webcomponents/dist/openbridge.css across all four palettes:
+ *   bright | day | dusk | night
+ */
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("@oicl/openbridge-webcomponents/dist/NotoSans.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  --ob-font-sans: "Noto Sans", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ob-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  --ob-font-weight-regular: var(--typography-font-weight-regular, 400);
+  --ob-font-weight-semibold: var(--typography-font-weight-semibold, 600);
+  --ob-font-weight-bold: var(--typography-font-weight-bold, 700);
+
+  --ob-text-xs: 11px;
+  --ob-text-sm: 12px;
+  --ob-text-base: 13px;
+  --ob-text-md: 14px;
+  --ob-text-lg: 16px;
+  --ob-text-xl: 20px;
+
+  --ob-leading-tight: 1.25;
+  --ob-leading-base: 1.45;
+  --ob-leading-relaxed: 1.55;
+
+  /* ── Layout geometry & dense spacing scale ───────────────────────────── */
+  --ob-topbar-height: 48px;
+  --ob-sidebar-width: 248px;
+  --ob-content-max-width: 1360px;
+
+  --ob-space-1: 4px;
+  --ob-space-2: 8px;
+  --ob-space-3: 12px;
+  --ob-space-4: 16px;
+  --ob-space-5: 20px;
+  --ob-space-6: 24px;
+
+  --ob-control-height: 30px;
+  --ob-control-height-sm: 26px;
+
+  /* ── Radii (from OpenBridge border-radius tokens) ────────────────────── */
+  --ob-radius-xs: var(--border-radius-br-2);
+  --ob-radius-sm: var(--border-radius-br-4);
+  --ob-radius-md: var(--border-radius-br-6);
+  --ob-radius-lg: var(--border-radius-br-8);
+  --ob-radius-floating: var(--border-radius-br-12);
+  --ob-radius-pill: var(--border-radius-br-round);
+
+  /* ── Elevation & focus (from OpenBridge shadow/focus tokens) ─────────── */
+  --ob-shadow-flat: var(--shadow-flat);
+  --ob-shadow-raised: var(--shadow-raised);
+  --ob-shadow-floating: var(--shadow-floating);
+  --ob-shadow-overlay: var(--shadow-overlay);
+  --ob-focus-ring: 0 0 0 2px var(--border-focus-color);
+  --ob-focus-ring-error: 0 0 0 2px var(--alert-alarm-color);
+  /* Error message text. OpenBridge's alarm red is tuned for fills/strokes and
+     drops to ~3:1 on dark surfaces, so dark palettes override this below. */
+  --ob-error-text-color: var(--alert-alarm-color);
+
+  /* ── Surface & text semantic aliases ─────────────────────────────────── */
+  --ob-bg-canvas: var(--container-background-color);
+  --ob-bg-surface: var(--container-global-color);
+  --ob-bg-section: var(--container-section-color);
+  --ob-bg-backdrop: var(--container-backdrop-color);
+  --ob-bg-control: var(--normal-enabled-background-color);
+  --ob-bg-control-hover: var(--normal-hover-background-color);
+  --ob-bg-control-pressed: var(--normal-pressed-background-color);
+  --ob-bg-indent: var(--indent-enabled-background-color);
+  --ob-bg-row-hover: var(--flat-hover-background-color);
+  --ob-bg-row-stripe: var(--container-background-color);
+
+  --ob-text-primary: var(--element-active-color);
+  --ob-text-secondary: var(--element-neutral-color);
+  --ob-text-muted: var(--element-inactive-color);
+  --ob-text-disabled: var(--element-disabled-color);
+  --ob-text-accent: var(--element-active-enhanced-color);
+  --ob-text-accent-hover: var(--element-neutral-enhanced-color);
+
+  --ob-border-subtle: var(--border-divider-color);
+  --ob-border-default: var(--border-outline-color);
+  --ob-border-strong: var(--normal-enabled-border-color);
+  --ob-border-indent: var(--indent-enabled-border-color);
+  --ob-border-focus: var(--border-focus-color);
+
+  /* ── Modal / drawer scrim ────────────────────────────────────────────── */
+  --ob-scrim-color: rgba(0, 0, 0, 0.52);
+
+  /* ── LuCI upstream variable compatibility bridge ─────────────────────── */
+  /* Ensures third-party luci-app-* packages inherit OpenBridge palettes.   */
+  --background-color-high: var(--container-global-color);
+  --background-color-medium: var(--container-background-color);
+  --background-color-low: var(--container-section-color);
+
+  --text-color-highest: var(--element-active-color);
+  --text-color-high: var(--element-active-color);
+  --text-color-medium: var(--element-neutral-color);
+  --text-color-low: var(--element-inactive-color);
+
+  --border-color-high: var(--normal-enabled-border-color);
+  --border-color-medium: var(--border-outline-color);
+  --border-color-low: var(--border-divider-color);
+
+  --primary-color-high: var(--selected-enabled-background-color);
+  --primary-color-medium: var(--selected-hover-background-color);
+  --primary-color-low: var(--selected-pressed-background-color);
+  --on-primary-color: var(--on-selected-active-color);
+
+  --error-color-high: var(--alert-alarm-color);
+  --error-color-medium: var(--alarm-hover-background-color);
+  --error-color-low: var(--alarm-pressed-background-color);
+  --on-error-color: var(--on-alarm-active-color);
+
+  --success-color-high: var(--alert-running-color);
+  --success-color-medium: var(--running-hover-background-color);
+  --success-color-low: var(--running-pressed-background-color);
+  --on-success-color: var(--on-running-active-color);
+
+  --warn-color-high: var(--alert-warning-color);
+  --warn-color-medium: var(--warning-hover-background-color);
+  --warn-color-low: var(--warning-pressed-background-color);
+  --on-warn-color: var(--on-warning-active-color);
+
+  --disabled-opacity: 0.52;
+
+  --font-sans: var(--ob-font-sans);
+  --font-mono: var(--ob-font-mono);
+}
+
+/* ── Palette-specific refinements ──────────────────────────────────────── */
+
+:root[data-darkmode="true"],
+:root[data-obc-theme="dusk"],
+:root[data-obc-theme="night"] {
+  color-scheme: dark;
+  --ob-scrim-color: rgba(0, 0, 0, 0.72);
+  --ob-error-text-color: #ff7a70; /* ≈6:1 on dusk surfaces */
+}
+
+:root[data-obc-theme="bright"] {
+  color-scheme: light;
+  /* Bright mode increases stroke contrast for direct-sunlight legibility. */
+  --ob-bg-row-stripe: var(--container-section-color);
+  --ob-scrim-color: rgba(0, 0, 0, 0.56);
+}
+
+:root[data-obc-theme="night"] {
+  /* Night mode uses pure black canvas and amber-red low-luminance surfaces.
+     OpenBridge sets --flat-hover-background-color to transparent in night mode
+     and uses --flat-hover-border-color instead; use a restrained tint for table
+     row hover so rows remain legible without breaking night vision. */
+  --ob-bg-row-hover: var(--flat-activated-background-color);
+  --ob-bg-row-stripe: var(--container-section-color);
+  --ob-scrim-color: rgba(0, 0, 0, 0.84);
+  --ob-error-text-color: #e86a60; /* ≈6:1 on night surfaces, stays in the red band */
+}

@@ -1,0 +1,106 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const MENU_SRC = path.resolve(__dirname, 'src/shell/menu-openbridge.js');
+const MENU_DEST = path.resolve(
+  __dirname,
+  '../htdocs/luci-static/resources/menu-openbridge.js'
+);
+
+function openbridgeLuciPlugin() {
+  let isBuild = false;
+
+  return {
+    name: 'openbridge-luci-plugin',
+    configResolved(config) {
+      isBuild = config.command === 'build';
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const rawUrl = req.url || '';
+        const [pathname, query = ''] = rawUrl.split('?');
+
+        if (pathname === '/' || pathname === '') {
+          res.statusCode = 302;
+          res.setHeader('Location', '/preview/');
+          res.end();
+          return;
+        }
+
+        // Serve LuCI AMD-style menu module raw only on plain requests (not Vite ?raw / ?url imports)
+        if (
+          !query &&
+          (pathname === '/src/shell/menu-openbridge.js' ||
+            pathname === '/luci-static/resources/menu-openbridge.js')
+        ) {
+          if (fs.existsSync(MENU_SRC)) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache');
+            res.end(fs.readFileSync(MENU_SRC, 'utf8'));
+            return;
+          }
+        }
+
+        next();
+      });
+    },
+    generateBundle(_options, bundle) {
+      // Remove empty JS entry stub generated alongside the CSS-only `cascade` entry
+      for (const [fileName, chunk] of Object.entries(bundle)) {
+        if (
+          chunk.type === 'chunk' &&
+          chunk.name === 'cascade' &&
+          chunk.code.trim().length === 0
+        ) {
+          delete bundle[fileName];
+        }
+      }
+    },
+    closeBundle() {
+      if (!isBuild) return;
+      fs.mkdirSync(path.dirname(MENU_DEST), { recursive: true });
+      fs.copyFileSync(MENU_SRC, MENU_DEST);
+    },
+  };
+}
+
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? './' : '/',
+  plugins: [openbridgeLuciPlugin()],
+  server: {
+    port: 5173,
+    open: false,
+  },
+  build: {
+    outDir: path.resolve(__dirname, '../htdocs/luci-static/openbridge'),
+    emptyOutDir: true,
+    target: 'es2020',
+    minify: 'esbuild',
+    cssMinify: 'esbuild',
+    cssCodeSplit: true,
+    assetsInlineLimit: 0,
+    sourcemap: false,
+    rollupOptions: {
+      input: {
+        'openbridge-shell': path.resolve(__dirname, 'src/shell/openbridge-shell.js'),
+        cascade: path.resolve(__dirname, 'src/styles/index.css'),
+      },
+      output: {
+        format: 'es',
+        entryFileNames: '[name].js',
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        assetFileNames(assetInfo) {
+          const names = assetInfo.names || (assetInfo.name ? [assetInfo.name] : []);
+          if (names.some((n) => n.endsWith('.css'))) {
+            return 'cascade.css';
+          }
+          return '[name][extname]';
+        },
+      },
+    },
+  },
+}));

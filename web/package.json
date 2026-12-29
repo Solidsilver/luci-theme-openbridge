@@ -1,0 +1,19 @@
+{
+  "name": "luci-theme-openbridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenBridge-inspired tool-grade theme for OpenWrt LuCI",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "deploy": "./scripts/deploy-router.sh"
+  },
+  "dependencies": {
+    "@oicl/openbridge-webcomponents": "latest"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

@@ -1,0 +1,921 @@
+/*
+ * OpenBridge App Shell Layout for LuCI
+ *
+ * Covers:
+ * - Base document scaffolding & custom scrollbars
+ * - Fixed 48px OpenBridge top bar (#ob-topbar) & #indicators status chips
+ * - Floating brilliance / palette popover (#ob-brilliance-popover)
+ * - Collapsible 248px desktop left rail (#ob-sidebar) + mobile drawer (<960px)
+ * - Sidebar search filter (#ob-nav-search / #ob-nav-filter) & navigation tree (#topmenu)
+ * - Scrollable workspace (#ob-main / #maincontent) & footer (#ob-footer / #modemenu)
+ * - Standard LuCI utility classes
+ */
+
+/* ── Base Scaffolding ──────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  scroll-margin-top: calc(var(--ob-topbar-height) + 12px);
+}
+
+html {
+  height: 100%;
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--ob-bg-canvas);
+  color: var(--ob-text-primary);
+  font-family: var(--ob-font-sans);
+  font-size: var(--ob-text-base);
+  font-weight: var(--ob-font-weight-regular);
+  line-height: var(--ob-leading-base);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle OpenBridge scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--element-disabled-color);
+  border-radius: var(--ob-radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--element-inactive-color);
+}
+
+/* ── Fixed OpenBridge Top Bar (#ob-topbar) ─────────────────────────────── */
+
+#ob-topbar,
+obc-top-bar#ob-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 600;
+  display: block;
+  width: 100%;
+  height: var(--ob-topbar-height);
+  background-color: var(--container-global-color);
+  border-bottom: 1px solid var(--border-divider-color);
+}
+
+/* Ensure slotted OpenWrt brand logo inherits crisp OpenBridge sizing and palette contrast */
+#ob-topbar [slot="app-icon"] {
+  display: block;
+  width: 24px;
+  height: 24px;
+  padding: 1px;
+  flex-shrink: 0;
+  color: var(--element-active-color);
+}
+
+/* ── Top-Bar Status Indicators (#indicators) ───────────────────────────── */
+
+#indicators {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  min-width: 0;
+}
+
+#indicators:empty {
+  display: none;
+}
+
+#indicators > [data-indicator],
+header [data-indicator] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  margin: 0;
+  border-radius: var(--ob-radius-sm);
+  border: 1px solid var(--indent-enabled-border-color);
+  background-color: var(--indent-enabled-background-color);
+  color: var(--element-neutral-color);
+  font-family: var(--ob-font-sans);
+  font-size: var(--ob-text-xs);
+  font-weight: var(--ob-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+#indicators > [data-indicator][data-clickable],
+header [data-indicator][data-clickable] {
+  cursor: pointer;
+}
+
+#indicators > [data-indicator][data-clickable]:hover,
+header [data-indicator][data-clickable]:hover {
+  background-color: var(--normal-hover-background-color);
+  border-color: var(--normal-hover-border-color);
+  color: var(--on-normal-active-color);
+}
+
+#indicators > [data-indicator][data-clickable]:focus-visible,
+header [data-indicator][data-clickable]:focus-visible {
+  outline: none;
+  box-shadow: var(--ob-focus-ring);
+}
+
+/* Active generic indicator (e.g., poll-status active or generic active pill) */
+#indicators > [data-indicator][data-style="active"],
+header [data-indicator][data-style="active"] {
+  background-color: var(--amplified-enabled-background-color);
+  border-color: var(--amplified-enabled-border-color);
+  color: var(--on-amplified-active-color);
+}
+
+/* Auto-refresh active indicator: running green bridge dot */
+#indicators > [data-indicator="poll-status"][data-style="active"],
+header [data-indicator="poll-status"][data-style="active"] {
+  background-color: var(--alert-running-container-background-color);
+  border-color: var(--alert-running-container-border-color);
+  color: var(--element-active-color);
+}
+
+#indicators > [data-indicator="poll-status"][data-style="active"]::before,
+header [data-indicator="poll-status"][data-style="active"]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ob-radius-pill);
+  background-color: var(--alert-running-color);
+  flex-shrink: 0;
+}
+
+/* Auto-refresh paused indicator: muted dot */
+#indicators > [data-indicator="poll-status"][data-style="inactive"]::before,
+header [data-indicator="poll-status"][data-style="inactive"]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ob-radius-pill);
+  background-color: var(--element-inactive-color);
+  flex-shrink: 0;
+}
+
+/* Unsaved UCI changes indicator: prominent OpenBridge warning chip */
+#indicators > [data-indicator="uci-changes"],
+#indicators > [data-indicator="uci-changes"][data-style="active"],
+header [data-indicator="uci-changes"],
+header [data-indicator="uci-changes"][data-style="active"] {
+  background-color: var(--alert-warning-container-background-color);
+  border-color: var(--alert-warning-outline-color);
+  color: var(--element-active-color);
+}
+
+#indicators > [data-indicator="uci-changes"]::before,
+#indicators > [data-indicator="uci-changes"][data-style="active"]::before,
+header [data-indicator="uci-changes"]::before,
+header [data-indicator="uci-changes"][data-style="active"]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ob-radius-pill);
+  background-color: var(--alert-warning-color);
+  flex-shrink: 0;
+}
+
+#indicators > [data-indicator="uci-changes"]:hover,
+#indicators > [data-indicator="uci-changes"][data-style="active"]:hover,
+header [data-indicator="uci-changes"]:hover,
+header [data-indicator="uci-changes"][data-style="active"]:hover {
+  background-color: var(--warning-enabled-background-color);
+  border-color: var(--warning-enabled-border-color);
+  color: var(--on-warning-active-color);
+}
+
+#indicators > [data-indicator="uci-changes"]:hover::before,
+#indicators > [data-indicator="uci-changes"][data-style="active"]:hover::before,
+header [data-indicator="uci-changes"]:hover::before,
+header [data-indicator="uci-changes"][data-style="active"]:hover::before {
+  background-color: var(--on-warning-active-color);
+}
+
+/* ── Brilliance / Palette Popover (#ob-brilliance-popover) ─────────────── */
+
+#ob-brilliance-popover {
+  position: fixed;
+  top: calc(var(--ob-topbar-height) + 6px);
+  right: 12px;
+  z-index: 820;
+  min-width: 280px;
+  max-width: calc(100vw - 24px);
+  border-radius: var(--ob-radius-floating);
+  background-color: var(--container-global-color);
+  border: 1px solid var(--border-outline-color);
+  box-shadow: var(--ob-shadow-floating);
+  overflow: hidden;
+  transform-origin: top right;
+}
+
+#ob-brilliance-popover[hidden] {
+  display: none !important;
+}
+
+#ob-brilliance-popover.is-open {
+  display: block;
+  animation: ob-popover-in 0.14s cubic-bezier(0.2, 0, 0, 1);
+}
+
+#ob-brilliance-popover obc-brilliance-menu {
+  display: block;
+  width: 100%;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+@keyframes ob-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Main App Shell (#ob-shell) ────────────────────────────────────────── */
+
+#ob-shell {
+  display: flex;
+  min-height: 100vh;
+  padding-top: var(--ob-topbar-height);
+  background-color: var(--ob-bg-canvas);
+}
+
+/* ── Collapsible Left Navigation Rail (#ob-sidebar) ────────────────────── */
+
+#ob-sidebar {
+  position: fixed;
+  top: var(--ob-topbar-height);
+  left: 0;
+  bottom: 0;
+  z-index: 450;
+  width: var(--ob-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ob-bg-section);
+  border-right: 1px solid var(--ob-border-subtle);
+  transform: translateX(0);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+  overflow: hidden;
+}
+
+/* Sidebar Search Header (#ob-nav-search / #ob-nav-filter) */
+#ob-nav-search {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid var(--ob-border-subtle);
+  background-color: var(--ob-bg-section);
+}
+
+#ob-nav-search::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 19px;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  pointer-events: none;
+  background-color: var(--ob-text-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+#ob-nav-filter {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 28px;
+  margin: 0;
+  border-radius: var(--ob-radius-sm);
+  border: 1px solid var(--indent-enabled-border-color);
+  background-color: var(--indent-enabled-background-color);
+  color: var(--ob-text-primary);
+  font-family: var(--ob-font-sans);
+  font-size: var(--ob-text-sm);
+  line-height: 1;
+  transition: border-color 0.14s ease, background-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+#ob-nav-filter::placeholder {
+  color: var(--ob-text-muted);
+}
+
+#ob-nav-filter:hover {
+  border-color: var(--normal-hover-border-color);
+}
+
+#ob-nav-filter:focus {
+  outline: none;
+  background-color: var(--normal-focused-background-color);
+  border-color: var(--normal-focused-border-color);
+  box-shadow: var(--ob-focus-ring);
+}
+
+/* ── Navigation Tree (<nav id="topmenu">) ──────────────────────────────── */
+
+#topmenu {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 8px 16px;
+}
+
+#topmenu ul,
+.ob-nav-list,
+.ob-nav-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ob-nav-group {
+  margin-bottom: 2px;
+}
+
+.ob-nav-group.is-hidden,
+.ob-nav-item.is-hidden {
+  display: none;
+}
+
+/* Separator above Logout leaf */
+.ob-nav-group[data-nav-section="logout"] {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ob-border-subtle);
+}
+
+.ob-nav-group-toggle,
+.ob-nav-leaf-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--flat-enabled-border-color);
+  border-radius: var(--ob-radius-sm);
+  background-color: var(--flat-enabled-background-color);
+  color: var(--ob-text-secondary);
+  font-family: var(--ob-font-sans);
+  font-size: var(--ob-text-base);
+  font-weight: var(--ob-font-weight-semibold);
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.ob-nav-group-toggle:hover,
+.ob-nav-leaf-link:hover {
+  background-color: var(--flat-hover-background-color);
+  border-color: var(--flat-hover-border-color);
+  color: var(--ob-text-primary);
+  text-decoration: none;
+}
+
+.ob-nav-group-toggle:active,
+.ob-nav-leaf-link:active {
+  background-color: var(--flat-pressed-background-color);
+  border-color: var(--flat-pressed-border-color);
+}
+
+.ob-nav-group-toggle:focus-visible,
+.ob-nav-leaf-link:focus-visible,
+.ob-nav-link:focus-visible {
+  outline: none;
+  box-shadow: var(--ob-focus-ring);
+}
+
+.ob-nav-group.is-active > .ob-nav-group-toggle {
+  color: var(--ob-text-primary);
+}
+
+.ob-nav-group.is-active > .ob-nav-group-toggle .ob-nav-icon {
+  color: var(--ob-text-accent);
+}
+
+.ob-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--ob-text-muted);
+  transition: color 0.12s ease;
+}
+
+.ob-nav-group-toggle:hover .ob-nav-icon,
+.ob-nav-leaf-link:hover .ob-nav-icon {
+  color: var(--ob-text-primary);
+}
+
+.ob-nav-icon svg,
+.ob-nav-chevron svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.ob-nav-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-nav-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: var(--ob-text-muted);
+  transform: rotate(-90deg);
+  transition: transform 0.16s ease, color 0.12s ease;
+}
+
+.ob-nav-group.is-open > .ob-nav-group-toggle .ob-nav-chevron {
+  transform: rotate(0deg);
+  color: var(--ob-text-secondary);
+}
+
+/* Sublist items.
+   Geometry: the group toggle puts its label at 1px border + 8px padding +
+   18px icon + 8px gap = 35px. The tree rule sits under the icon's centre
+   (17px) and child links pad so their text starts at the same 35px. */
+#topmenu .ob-nav-sublist,
+.ob-nav-sublist {
+  display: none;
+  margin: 2px 0 4px 17px;
+  padding-left: 0;
+  border-left: 1px solid var(--ob-border-subtle);
+}
+
+#topmenu .ob-nav-group.is-open > .ob-nav-sublist,
+.ob-nav-group.is-open > .ob-nav-sublist {
+  display: block;
+}
+
+.ob-nav-item {
+  margin: 1px 0;
+}
+
+.ob-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 29px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ob-radius-sm);
+  background-color: var(--flat-enabled-background-color);
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-base);
+  font-weight: var(--ob-font-weight-regular);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.ob-nav-link:hover {
+  background-color: var(--flat-hover-background-color);
+  border-color: var(--flat-hover-border-color);
+  color: var(--ob-text-primary);
+  text-decoration: none;
+}
+
+.ob-nav-sublist .ob-nav-link {
+  position: relative;
+  padding: 0 8px 0 16px;
+  border-radius: 0 var(--ob-radius-sm) var(--ob-radius-sm) 0;
+}
+
+/* Active item: 3px accent bar on the left + subtle tint (no filled block).
+   --element-active-enhanced-color follows each palette (amber in night). */
+.ob-nav-item.is-active > .ob-nav-link,
+.ob-nav-link[aria-current="page"],
+.ob-nav-leaf.is-active > .ob-nav-leaf-link {
+  position: relative;
+  background-color: var(--flat-activated-background-color);
+  border-color: transparent;
+  color: var(--ob-text-primary);
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+.ob-nav-item.is-active > .ob-nav-link::before,
+.ob-nav-link[aria-current="page"]::before,
+.ob-nav-leaf.is-active > .ob-nav-leaf-link::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background-color: var(--ob-text-accent);
+  pointer-events: none;
+}
+
+/* In the tree, the bar replaces the 1px tree rule segment */
+.ob-nav-sublist .ob-nav-item.is-active > .ob-nav-link::before,
+.ob-nav-sublist .ob-nav-link[aria-current="page"]::before {
+  left: -2px;
+}
+
+.ob-nav-item.is-active > .ob-nav-link:hover,
+.ob-nav-link[aria-current="page"]:hover {
+  background-color: var(--flat-activated-background-color);
+  border-color: var(--flat-hover-border-color);
+}
+
+.ob-nav-leaf.is-active > .ob-nav-leaf-link .ob-nav-icon {
+  color: var(--ob-text-accent);
+}
+
+.ob-nav-empty {
+  padding: 16px 10px;
+  text-align: center;
+  color: var(--ob-text-muted);
+  font-size: var(--ob-text-sm);
+}
+
+.ob-nav-empty[hidden] {
+  display: none !important;
+}
+
+/* Fallback styles if a raw LuCI ul > li > a menu is injected into #topmenu */
+#topmenu > ul:not(.ob-nav-list) > li > a {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--ob-radius-sm);
+  color: var(--ob-text-secondary);
+  font-weight: var(--ob-font-weight-semibold);
+  text-decoration: none;
+}
+
+#topmenu > ul:not(.ob-nav-list) > li > a:hover {
+  background-color: var(--flat-hover-background-color);
+  color: var(--ob-text-primary);
+}
+
+#topmenu > ul:not(.ob-nav-list) ul {
+  margin: 2px 0 4px 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--ob-border-subtle);
+}
+
+#topmenu > ul:not(.ob-nav-list) ul a {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--ob-radius-sm);
+  color: var(--ob-text-secondary);
+  text-decoration: none;
+}
+
+#topmenu > ul:not(.ob-nav-list) .active > a {
+  background-color: var(--flat-activated-background-color);
+  box-shadow: inset 3px 0 0 var(--ob-text-accent);
+  color: var(--ob-text-primary);
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+/* ── Sidebar Backdrop (Mobile Drawer Scrim) ────────────────────────────── */
+
+#ob-sidebar-backdrop {
+  position: fixed;
+  inset: var(--ob-topbar-height) 0 0 0;
+  z-index: 620;
+  background-color: var(--ob-scrim-color);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+/* ── Desktop Collapsed Sidebar State (>= 960px) ────────────────────────── */
+
+@media screen and (min-width: 960px) {
+  body.ob-sidebar-collapsed #ob-sidebar {
+    transform: translateX(calc(-1 * var(--ob-sidebar-width)));
+  }
+
+  body.ob-sidebar-collapsed #ob-main {
+    margin-left: 0;
+  }
+}
+
+/* ── Mobile Slide-Over Drawer (< 960px) ────────────────────────────────── */
+
+@media screen and (max-width: 959.98px) {
+  #ob-sidebar {
+    z-index: 650;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  #ob-main {
+    margin-left: 0 !important;
+  }
+
+  body.ob-drawer-open {
+    overflow: hidden;
+  }
+
+  body.ob-drawer-open #ob-sidebar {
+    transform: translateX(0);
+    box-shadow: var(--ob-shadow-overlay);
+  }
+
+  body.ob-drawer-open #ob-sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  #maincontent.container {
+    padding: 12px 12px 20px;
+  }
+
+  #indicators > [data-indicator],
+  header [data-indicator] {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+}
+
+/* Keep narrow mobile top bar single-line by prioritizing UCI changes over poll pill */
+@media screen and (max-width: 539.98px) {
+  #indicators > [data-indicator="poll-status"],
+  header [data-indicator="poll-status"] {
+    display: none;
+  }
+}
+
+/* ── Main Content Column (#ob-main / #maincontent) ─────────────────────── */
+
+#ob-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: var(--ob-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--ob-topbar-height));
+  transition: margin-left 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+#maincontent.container,
+.container {
+  width: 100%;
+  max-width: var(--ob-content-max-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#maincontent.container {
+  flex: 1 1 auto;
+  padding: 16px 20px 24px;
+}
+
+#view {
+  min-width: 0;
+}
+
+/* Horizontal gutter of #maincontent, read by the docked .cbi-page-actions bar
+   so it can bleed edge to edge. Mirrors the padding set above/in the drawer
+   breakpoint (20px desktop, 12px below 960px). */
+#maincontent.container {
+  --ob-main-gutter: 20px;
+}
+
+@media screen and (max-width: 959.98px) {
+  #maincontent.container {
+    --ob-main-gutter: 12px;
+  }
+}
+
+/* With a docked action bar the bar itself closes the column: drop the bottom
+   padding so it sits flush on the footer at the end of the page, and keep
+   focused fields / scrolled-to rows clear of it. */
+#maincontent.container:has(#view > .cbi-page-actions:last-child) {
+  padding-bottom: 0;
+}
+
+html:has(#view > .cbi-page-actions) {
+  scroll-padding-bottom: 64px;
+}
+
+/* ── Footer (#ob-footer & #modemenu) ───────────────────────────────────── */
+
+#ob-footer,
+footer {
+  margin-top: auto;
+  padding: 10px 20px;
+  border-top: 1px solid var(--ob-border-subtle);
+  background-color: var(--ob-bg-section);
+  color: var(--ob-text-muted);
+  font-size: var(--ob-text-sm);
+  line-height: 1.4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+#ob-footer a,
+footer a {
+  color: var(--ob-text-secondary);
+  text-decoration: none;
+}
+
+#ob-footer a:hover,
+footer a:hover {
+  color: var(--ob-text-accent);
+  text-decoration: underline;
+}
+
+#modemenu,
+footer ul.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+#modemenu li {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+#modemenu li:not(:last-child)::after {
+  content: "/";
+  margin-left: 6px;
+  color: var(--ob-text-disabled);
+}
+
+#modemenu a {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--ob-radius-xs);
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-sm);
+}
+
+#modemenu li.active a {
+  background-color: var(--amplified-enabled-background-color);
+  color: var(--on-amplified-active-color);
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+#modemenu li:last-child span.divider {
+  display: none;
+}
+
+/* ── Global LuCI Utility Classes ───────────────────────────────────────── */
+
+.hidden {
+  display: none !important;
+}
+
+.pull-right {
+  float: right;
+}
+
+.pull-left {
+  float: left;
+}
+
+.left {
+  text-align: left !important;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.center {
+  text-align: center !important;
+}
+
+.top {
+  vertical-align: top !important;
+}
+
+.middle {
+  vertical-align: middle !important;
+}
+
+.bottom {
+  vertical-align: bottom !important;
+}
+
+.nowrap:not(span) {
+  white-space: nowrap;
+}
+
+form.inline {
+  display: inline;
+  margin-bottom: 0;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.flash {
+  animation: flash 0.35s;
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.fade-in {
+  animation: fade-in 0.25s ease;
+}
+
+.fade-out {
+  animation: fade-out 0.25s ease;
+}

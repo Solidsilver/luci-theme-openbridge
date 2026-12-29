@@ -1,0 +1,324 @@
+/*
+ * OpenBridge Bridge-Console Login Screen (`sysauth.ut`)
+ *
+ * Applies to `body.ob-login-page` across all four OpenBridge palettes:
+ * bright | day | dusk | night
+ *
+ * Supports both:
+ * 1. Dedicated OpenBridge login shell (`.ob-login-shell`, `.ob-login-topbar`,
+ *    `.ob-login-card`, `.ob-login-header`, `.ob-login-footer`, `#ob-login-dimming-btn`)
+ * 2. LuCI's stock `bootstrap.sysauth` modal login fallback (`#modal_overlay > .modal.login`)
+ */
+
+body.ob-login-page {
+  min-height: 100vh;
+  background-color: var(--container-background-color);
+  color: var(--element-active-color);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hide app-shell chrome if preview switches dynamically into login mode */
+body.ob-login-page #ob-sidebar,
+body.ob-login-page #ob-sidebar-backdrop {
+  display: none !important;
+}
+
+body.ob-login-page #ob-main {
+  margin-left: 0 !important;
+}
+
+/* ── Dedicated Bridge Console Login Shell ──────────────────────────────── */
+
+.ob-login-shell {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--container-background-color);
+  background-image: linear-gradient(
+      to right,
+      var(--border-divider-color) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, var(--border-divider-color) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/* Soft radial vignette so the architectural grid stays subtle behind the card */
+.ob-login-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    transparent 0%,
+    var(--container-background-color) 76%
+  );
+  opacity: 0.92;
+}
+
+/* In night mode, eliminate background grid completely to preserve night vision */
+:root[data-obc-theme="night"] .ob-login-shell {
+  background-image: none;
+}
+
+.ob-login-topbar {
+  position: relative;
+  z-index: 10;
+  height: var(--ob-topbar-height);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--container-global-color);
+  border-bottom: 1px solid var(--border-divider-color);
+}
+
+.ob-login-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--element-active-color);
+  font-size: var(--ob-text-md);
+  font-weight: var(--ob-font-weight-semibold);
+  letter-spacing: 0.01em;
+}
+
+.ob-login-topbar-brand svg.ob-brand-logo,
+.ob-login-topbar-brand svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--element-active-color);
+}
+
+.ob-login-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ob-login-stage {
+  position: relative;
+  z-index: 5;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.ob-login-card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--container-global-color);
+  border: 1px solid var(--normal-enabled-border-color);
+  border-radius: var(--ob-radius-lg);
+  box-shadow: var(--ob-shadow-floating);
+  overflow: hidden;
+}
+
+.ob-login-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-divider-color);
+  background-color: var(--container-section-color);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-login-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--ob-radius-md);
+  background-color: var(--amplified-enabled-background-color);
+  border: 1px solid var(--amplified-enabled-border-color);
+  color: var(--on-amplified-active-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+}
+
+.ob-login-badge svg.ob-brand-logo,
+.ob-login-badge svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.ob-login-title-group {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ob-login-title {
+  margin: 0;
+  font-size: var(--ob-text-lg);
+  font-weight: var(--ob-font-weight-bold);
+  line-height: var(--ob-leading-tight);
+  color: var(--element-active-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-login-subtitle {
+  margin: 2px 0 0;
+  font-size: var(--ob-text-sm);
+  color: var(--element-neutral-color);
+  line-height: 1.3;
+}
+
+.ob-login-body {
+  padding: 18px 20px 20px;
+}
+
+/* Stack CBI fields vertically inside the login card */
+body.ob-login-page .ob-login-card .cbi-section,
+body.ob-login-page .ob-login-card .cbi-section-node {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+body.ob-login-page .ob-login-card .cbi-value {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding: 0;
+  border: none;
+}
+
+body.ob-login-page .ob-login-card .cbi-value:last-of-type {
+  margin-bottom: 16px;
+}
+
+body.ob-login-page .ob-login-card label.cbi-value-title {
+  flex: none;
+  width: auto;
+  padding: 0;
+  text-align: left;
+  font-size: var(--ob-text-sm);
+  font-weight: var(--ob-font-weight-semibold);
+  color: var(--element-neutral-color);
+  letter-spacing: 0.02em;
+}
+
+body.ob-login-page .ob-login-card .cbi-value-field {
+  flex: none;
+  margin-left: 0;
+  width: 100%;
+}
+
+body.ob-login-page .ob-login-card input[type="text"],
+body.ob-login-page .ob-login-card input[type="password"],
+body.ob-login-page .ob-login-card input[type="number"],
+body.ob-login-page .ob-login-card select {
+  width: 100%;
+  max-width: none;
+  height: 36px;
+  padding: 0 10px;
+  font-size: var(--ob-text-md);
+}
+
+body.ob-login-page .ob-login-card .alert-message {
+  margin: 0 0 14px;
+}
+
+body.ob-login-page .ob-login-submit,
+body.ob-login-page .ob-login-card button[type="submit"],
+body.ob-login-page .ob-login-card .cbi-button-positive.important,
+body.ob-login-page .ob-login-card .btn.important {
+  width: 100%;
+  height: 36px;
+  font-size: var(--ob-text-md);
+  font-weight: var(--ob-font-weight-semibold);
+  justify-content: center;
+}
+
+.ob-login-footer {
+  position: relative;
+  z-index: 5;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-divider-color);
+  background-color: var(--container-section-color);
+  color: var(--element-inactive-color);
+  font-size: var(--ob-text-xs);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ob-login-footer a {
+  color: var(--element-neutral-color);
+}
+
+.ob-login-footer a:hover {
+  color: var(--element-active-enhanced-color);
+}
+
+/* ── LuCI Stock `.modal.login` Compatibility ───────────────────────────── */
+
+#modal_overlay > .modal.login {
+  max-width: 400px;
+  padding: 20px;
+}
+
+#modal_overlay > .modal.login .cbi-section,
+#modal_overlay > .modal.login .cbi-section-node {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#modal_overlay > .modal.login .cbi-value {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: none;
+}
+
+#modal_overlay > .modal.login label.cbi-value-title {
+  flex: none;
+  text-align: left;
+  padding: 0;
+}
+
+#modal_overlay > .modal.login .cbi-value-field {
+  flex: none;
+  margin-left: 0;
+  width: 100%;
+}
+
+#modal_overlay > .modal.login input[type="text"],
+#modal_overlay > .modal.login input[type="password"] {
+  width: 100%;
+  max-width: none;
+  height: 34px;
+}
+
+#modal_overlay > .modal.login > button.important {
+  width: 100%;
+  height: 36px;
+  margin-top: 8px;
+  font-size: var(--ob-text-md) !important;
+  justify-content: center;
+}

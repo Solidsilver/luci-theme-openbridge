@@ -1,0 +1,13 @@
+/*
+ * luci-theme-openbridge
+ * OpenBridge Design System theme for OpenWrt LuCI (24.10 - 26.x)
+ *
+ * Entry point compiled by Vite into:
+ *   htdocs/luci-static/openbridge/cascade.css
+ */
+
+@import '@oicl/openbridge-webcomponents/dist/openbridge.css';
+@import './tokens.css';
+@import './layout.css';
+@import './cbi.css';
+@import './login.css';

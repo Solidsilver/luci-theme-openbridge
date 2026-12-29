@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GL-MT6000 - LuCI (OpenBridge Preview)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23002843'/%3E%3Cg transform='translate(64 64) scale(0.75)'%3E%3Cpath d='m255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3' fill='%2300ace2'/%3E%3Cpath d='m384.2 208.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var pref = 'auto';
+      try {
+        pref = localStorage.getItem('obc-theme-pref') || 'auto';
+      } catch (e) {}
+      var valid = { bright: 1, day: 1, dusk: 1, night: 1 };
+      var palette = valid[pref]
+        ? pref
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dusk' : 'day');
+      var dark = palette === 'dusk' || palette === 'night';
+      var root = document.documentElement;
+      root.setAttribute('data-obc-theme', palette);
+      root.setAttribute('data-darkmode', dark ? 'true' : 'false');
+      root.setAttribute('data-obc-theme-pref', pref);
+      root.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../src/styles/index.css">
+  <script type="module" src="../src/shell/openbridge-shell.js"></script>
+</head>
+<body class="lang_en" data-page="admin-status-overview">
+  <script>
+    (function () {
+      try {
+        if (window.innerWidth >= 960 && localStorage.getItem('ob-sidebar-collapsed') === 'true') {
+          document.body.classList.add('ob-sidebar-collapsed');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <obc-top-bar
+    id="ob-topbar"
+    apptitle="GL-MT6000"
+    pagename="Status"
+    showappicon
+    showdimmingbutton
+    dimmingbuttonbreakpointpx="0"
+    appbuttonbreakpointpx="0"
+    appiconbreakpointpx="0"
+    apptitlebreakpointpx="420"
+  >
+    <svg slot="app-icon" class="ob-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" focusable="false"><path d="m255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3m211.6-9.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z"/></svg>
+    <div id="indicators" slot="alerts"></div>
+  </obc-top-bar>
+
+  <div id="ob-brilliance-popover" hidden>
+    <obc-brilliance-menu
+      id="ob-brilliance-menu"
+      variant="compact"
+      showadditionalscreencontrols
+    >
+      <obc-toggle-switch
+        id="ob-auto-theme-toggle"
+        slot="additional-screen-controls"
+        label="Auto (Match OS)"
+        hasdescription
+        description="Day / Dusk by system theme"
+      ></obc-toggle-switch>
+    </obc-brilliance-menu>
+  </div>
+
+  <div id="ob-shell">
+    <aside id="ob-sidebar" aria-label="Navigation">
+      <div id="ob-nav-search">
+        <input
+          id="ob-nav-filter"
+          type="search"
+          placeholder="Filter menu…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Filter navigation"
+        >
+      </div>
+      <nav id="topmenu" style="display:none" aria-label="Main menu"></nav>
+    </aside>
+
+    <div id="ob-sidebar-backdrop" aria-hidden="true"></div>
+
+    <div id="ob-main">
+      <div id="maincontent" class="container">
+        <div id="tabmenu" style="display:none"></div>
+        <div id="ob-preview-banner"></div>
+        <div id="view"></div>
+      </div>
+
+      <footer id="ob-footer">
+        <span>
+          Powered by
+          <a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
+            LuCI openwrt-26.12 branch (26.328.42100~a4e91c0)</a>
+          /
+          <a href="https://openwrt.org/" target="_blank" rel="noreferrer">
+            OpenWrt 26.12.6 (r28427-6df0e3d02a)</a>
+        </span>
+        <ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+      </footer>
+    </div>
+  </div>
+
+  <div id="ob-login-mount" hidden></div>
+  <div id="modal_overlay" role="dialog" aria-modal="true"></div>
+
+  <script type="module" src="./mock-luci.js"></script>
+</body>
+</html>
