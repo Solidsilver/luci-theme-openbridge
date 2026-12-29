@@ -26,12 +26,13 @@ A tool-grade, high-density **OpenBridge Design System** theme for modern **OpenW
 │   ├── luci-static/openbridge/          # cascade.css, openbridge-shell.js, fonts
 │   └── luci-static/resources/           # menu-openbridge.js
 └── web/                                 # Frontend source and tooling (not packaged)
-    ├── package.json, vite.config.js
+    ├── package.json, vite.config.js, prune-css.js
     ├── src/
     │   ├── shell/                       # Web components, palette, sidebar, menu
-    │   └── styles/                      # index, tokens, layout, cbi and login CSS
+    │   ├── styles/                      # index, tokens, layout, cbi, login, a11y CSS
+    │   └── fonts/                       # Noto Sans WOFF2 subsets
     ├── preview/                         # Local preview harness (mock LuCI)
-    └── scripts/deploy-router.sh         # Deploy/activate/uninstall over SSH
+    └── scripts/                     # deploy-router, build-package, build-fonts
 ```
 
 The frontend lives in `web/` rather than a top-level `src/` because LuCI's `luci.mk` treats `src/` as native code to compile and install.
@@ -107,16 +108,22 @@ rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
 
 ## Packaging with the OpenWrt SDK
 
-First build the static assets (`npm run build` in `web/`), then clone or copy this repository as `luci-theme-openbridge/` inside an OpenWrt SDK or buildroot's LuCI feed:
+`web/scripts/build-package.sh` builds installable packages with the official OpenWrt SDK in Docker and writes them to `dist/`. The package is architecture-independent, so one file works on every router of that release series:
 
 ```bash
-# Inside your OpenWrt SDK / buildroot directory
-git clone /path/to/luci-theme-openbridge feeds/luci/themes/luci-theme-openbridge
-./scripts/feeds install luci-theme-openbridge
-make package/luci-theme-openbridge/compile V=s
+(cd web && npm ci && npm run build)
+./web/scripts/build-package.sh            # both formats
+./web/scripts/build-package.sh 25.12.7    # just one release
 ```
 
-The resulting `.ipk` / `.apk` package will be emitted under `bin/packages/<arch>/luci/` and can be installed on the router via `opkg install` (OpenWrt 24.10) or `apk add --allow-untrusted` (OpenWrt 25.12+).
+| Router runs | Package | Install on the router |
+|---|---|---|
+| OpenWrt 25.12+ | `.apk` | `apk add --allow-untrusted /tmp/luci-theme-openbridge-*.apk` |
+| OpenWrt 24.10 | `.ipk` | `opkg install /tmp/luci-theme-openbridge_*.ipk` |
+
+Copy the file over with `scp -O dist/<file> root@192.168.1.1:/tmp/` (`-O` because Dropbear has no SFTP server). Then choose **OpenBridge** under **System → System → Language and Style**.
+
+To build in your own SDK or buildroot instead, copy `Makefile`, `htdocs/`, `root/` and `ucode/` to `feeds/luci/themes/luci-theme-openbridge/`. Bump `PKG_VERSION` in the `Makefile` for each release: it also busts browser caches of the CSS and JS.
 
 ## License
 

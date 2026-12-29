@@ -631,6 +631,18 @@ label[for] {
 }
 
 /* System → Local Time: readonly time field, <br>, then the sync buttons */
+/* Phones: rows made only of buttons (Software page) wrap instead of overflowing */
+@media screen and (max-width: 719.98px) {
+  .control-group:not(:has(> input, > select)) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .control-group:not(:has(> input, > select)) > * {
+    margin-left: 0 !important;
+  }
+}
+
 #localtime + br + .control-group {
   margin-top: 6px;
 }

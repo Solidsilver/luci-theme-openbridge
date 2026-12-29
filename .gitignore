@@ -19,3 +19,6 @@ yarn-error.log*
 
 # Note: htdocs/ is intentionally tracked so the
 # OpenWrt package directory is directly usable and deployable without rebuilding.
+
+# Packages from web/scripts/build-package.sh
+/dist/
