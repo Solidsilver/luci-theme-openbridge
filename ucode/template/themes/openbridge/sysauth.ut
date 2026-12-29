@@ -139,6 +139,8 @@
 			/
 			<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
 				{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+			/
+			<a href="https://github.com/Solidsilver/luci-theme-openbridge" target="_blank" rel="noreferrer">OpenBridge theme</a>
 		</span>
 	</footer>
 </div>

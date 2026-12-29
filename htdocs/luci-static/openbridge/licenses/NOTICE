@@ -27,8 +27,9 @@ Third-party material:
   2008-2022 Jo-Philipp Wich. Apache-2.0. The templates in ucode/ are derived
   from its Bootstrap theme.
 
-The complete source, including the build scripts, is in the project's
-repository; web/package-lock.json pins the exact versions of the npm packages.
+The complete source, including the build scripts, is at
+https://github.com/Solidsilver/luci-theme-openbridge
+web/package-lock.json pins the exact versions of the npm packages.
 
 This is an independent project, not affiliated with or endorsed by OpenWrt or
 OpenBridge. OpenWrt is a trademark owned by Software Freedom
