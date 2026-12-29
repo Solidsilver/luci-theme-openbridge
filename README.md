@@ -160,6 +160,14 @@ To build in your own SDK or buildroot instead, copy `Makefile`, `htdocs/`, `root
 2. Run `npm run build` in `web/` and commit the result.
 3. Push a matching tag, such as `v0.3.0`. CI builds both packages and attaches them, with checksums, to a draft GitHub release for you to review and publish.
 
+## AI use
+
+<a href="https://0rwx.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ai-use/AI-X-dark.svg"><img src="docs/ai-use/AI-X-light.svg" alt="0rwx: X, AI made" width="96"></picture></a>
+
+This project is rated **X (AI made)** on the [0rwx scale](https://0rwx.com/). The code was written with Claude Opus 5.6, GPT 6.3 Astra and Gemini 4 Neon, directed and tried out by a person but not reviewed line by line.
+
+The packages are tested in OpenWrt 24.10 and 25.12 containers, and the theme is used on a GL.iNet GL-MT6000.
+
 ## License
 
 The theme as distributed is **AGPL-3.0-only** ([LICENSE](LICENSE)), because it bundles OpenBridge Web Components 2.1.1. The theme's own source code is also available under **Apache-2.0** ([LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)), and contributions are accepted under Apache-2.0.

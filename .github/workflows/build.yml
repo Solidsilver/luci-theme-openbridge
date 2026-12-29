@@ -63,8 +63,15 @@ jobs:
           pattern: package-*
           merge-multiple: true
       - run: sha256sum luci-theme-openbridge* > SHA256SUMS
-      - name: Create a draft release
+      - name: Create or refresh the draft release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes luci-theme-openbridge* SHA256SUMS
+          TAG: ${{ github.ref_name }}
+        run: |
+          draft="$(gh release view "$TAG" --json isDraft --jq .isDraft || echo none)"
+          case "$draft" in
+            none) gh release create "$TAG" --draft --verify-tag --generate-notes luci-theme-openbridge* SHA256SUMS ;;
+            true) gh release upload "$TAG" --clobber luci-theme-openbridge* SHA256SUMS ;;
+            *) echo "Release $TAG is already published; not changing it" >&2; exit 1 ;;
+          esac
