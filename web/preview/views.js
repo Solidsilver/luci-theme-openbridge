@@ -101,8 +101,8 @@ function renderStatusOverview(ctx) {
     ['Model', 'GL.iNet GL-MT6000'],
     ['Architecture', 'ARMv8 Processor rev 4'],
     ['Target Platform', 'mediatek/filogic'],
-    ['Firmware Version', 'OpenWrt 26.12.6 r28427-6df0e3d02a / LuCI openwrt-26.12 branch 26.328.42100~a4e91c0'],
-    ['Kernel Version', '6.6.73'],
+    ['Firmware Version', 'OpenWrt 25.12.7 r33553-be3d18fc70 / LuCI openwrt-25.12 branch 26.328.42100~a4e91c0'],
+    ['Kernel Version', '6.12.122'],
     ['Local Time', nowStr],
     ['Uptime', '14d 7h 42m 18s'],
     ['Load Average', '0.18, 0.24, 0.21'],
@@ -234,10 +234,10 @@ function renderStatusOverview(ctx) {
 
   // Associated Wireless Stations
   const stations = [
-    ['SugarCreek-5G', 'phy1-ap0 · 5 GHz (Ch 36)', 'macbook-pro.lan (192.168.1.104)', 'A4:83:E7:21:9C:4B', '-49 dBm / -95 dBm', '1201.0 Mbit/s, 80 MHz, HE-MCS 11', '1201.0 Mbit/s, 80 MHz, HE-MCS 11', true],
-    ['SugarCreek-5G', 'phy1-ap0 · 5 GHz (Ch 36)', 'pixel-9.lan (192.168.1.142)', '6C:4A:85:D1:33:E0', '-56 dBm / -95 dBm', '960.8 Mbit/s, 80 MHz, HE-MCS 9', '864.7 Mbit/s, 80 MHz, HE-MCS 8', true],
-    ['SugarCreek-5G', 'phy1-ap0 · 5 GHz (Ch 36)', 'apple-tv.lan (192.168.1.118)', 'F0:B3:EC:55:1A:89', '-61 dBm / -95 dBm', '720.6 Mbit/s, 80 MHz, HE-MCS 7', '648.5 Mbit/s, 80 MHz, HE-MCS 7', true],
-    ['SugarCreek-IoT', 'phy0-ap1 · 2.4 GHz (Ch 6)', 'thermostat.iot (192.168.20.14)', '3C:61:05:19:AB:72', '-69 dBm / -94 dBm', '72.2 Mbit/s, 20 MHz, MCS 7', '65.0 Mbit/s, 20 MHz, MCS 7', false],
+    ['OpenWrt-5G', 'phy1-ap0 · 5 GHz (Ch 36)', 'macbook-pro.lan (192.168.1.104)', 'A4:83:E7:21:9C:4B', '-49 dBm / -95 dBm', '1201.0 Mbit/s, 80 MHz, HE-MCS 11', '1201.0 Mbit/s, 80 MHz, HE-MCS 11', true],
+    ['OpenWrt-5G', 'phy1-ap0 · 5 GHz (Ch 36)', 'pixel-9.lan (192.168.1.142)', '6C:4A:85:D1:33:E0', '-56 dBm / -95 dBm', '960.8 Mbit/s, 80 MHz, HE-MCS 9', '864.7 Mbit/s, 80 MHz, HE-MCS 8', true],
+    ['OpenWrt-5G', 'phy1-ap0 · 5 GHz (Ch 36)', 'apple-tv.lan (192.168.1.118)', 'F0:B3:EC:55:1A:89', '-61 dBm / -95 dBm', '720.6 Mbit/s, 80 MHz, HE-MCS 7', '648.5 Mbit/s, 80 MHz, HE-MCS 7', true],
+    ['OpenWrt-IoT', 'phy0-ap1 · 2.4 GHz (Ch 6)', 'thermostat.iot (192.168.20.14)', '3C:61:05:19:AB:72', '-69 dBm / -94 dBm', '72.2 Mbit/s, 20 MHz, MCS 7', '65.0 Mbit/s, 20 MHz, MCS 7', false],
   ];
 
   frag.appendChild(el('div', { class: 'cbi-section' }, [
@@ -637,7 +637,7 @@ function renderSystemSettings(ctx) {
   // All 4 alert-message variants
   frag.appendChild(el('div', { class: 'alert-message info' }, [
     el('strong', {}, ['Info: ']),
-    'OpenWrt 26.12.6 (mediatek/filogic) is running the latest stable kernel 6.6.73.',
+    'OpenWrt 25.12.7 (mediatek/filogic) is running the latest stable kernel 6.12.122.',
   ]));
   frag.appendChild(el('div', { class: 'alert-message success' }, [
     el('strong', {}, ['Success: ']),

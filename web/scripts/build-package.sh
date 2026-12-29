@@ -35,10 +35,14 @@ build() {
 	# translation tools) are then reported as missing, which is harmless here.
 	# COPYFILE_DISABLE keeps macOS tar from adding ._* files, which would be
 	# installed, and in uci-defaults even executed, on the router.
+	#
+	# Packages come back as a tar stream on stdout (the log goes to stderr), as
+	# the container's user often may not write to a mounted dist/, e.g. in CI.
 	COPYFILE_DISABLE=1 tar -C "$PKG_DIR" -cf - Makefile htdocs root ucode |
 		"${RUN[@]}" --platform linux/amd64 \
-			-v "$PKG_DIR/dist:/out" "docker.io/openwrt/sdk:x86-64-$1" sh -c '
+			"docker.io/openwrt/sdk:x86-64-$1" sh -c '
 				set -e
+				exec 3>&1 >&2
 				mkdir -p package/luci/themes/luci-theme-openbridge
 				tar -C package/luci/themes/luci-theme-openbridge -xf -
 				commit="$(sed -n "s/^src-git luci .*^//p" feeds.conf.default)"
@@ -46,8 +50,10 @@ build() {
 					"https://raw.githubusercontent.com/openwrt/luci/$commit/luci.mk"
 				make defconfig
 				make package/luci-theme-openbridge/compile V=s
-				find bin -name "luci-theme-openbridge[-_]*" -exec cp {} /out/ \;
-			'
+				mkdir /tmp/out
+				find bin -name "luci-theme-openbridge[-_]*" -exec cp {} /tmp/out/ \;
+				tar -C /tmp/out -cf - . >&3
+			' | tar -C "$PKG_DIR/dist" -xf -
 }
 
 pids=()

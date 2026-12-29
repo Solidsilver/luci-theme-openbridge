@@ -1,8 +1,43 @@
 # luci-theme-openbridge
 
-A tool-grade, high-density **OpenBridge Design System** theme for modern **OpenWrt LuCI** (24.10–26.x `ucode`), designed for bridge-console clarity on routers such as the **GL.iNet GL-MT6000 (Flint 2)** and any OpenWrt device with modern ucode-based LuCI.
+A dense, readable **OpenBridge Design System** theme for **LuCI**, the OpenWrt web interface. It has four palettes from bright daylight to night, a filterable sidebar, a phone layout, and an icon that matches your router. Everything is served from the router, with no outside requests.
 
-## Architecture
+For OpenWrt 24.10 and 25.12.
+
+![Status overview in the Day palette](docs/screenshots/overview-day.png)
+
+| Dusk | Night |
+|---|---|
+| ![Network interfaces in the Dusk palette](docs/screenshots/interfaces-dusk.png) | ![Login page in the Night palette](docs/screenshots/login-night.png) |
+
+<sub>Screenshots use the development preview and its sample data.</sub>
+
+## Install
+
+Download the package for your OpenWrt version from [Releases](../../releases). One file works on every router.
+
+| Router runs | Package | Install on the router |
+|---|---|---|
+| OpenWrt 25.12 | `.apk` | `apk add --allow-untrusted /tmp/luci-theme-openbridge-*.apk` |
+| OpenWrt 24.10 | `.ipk` | `opkg install /tmp/luci-theme-openbridge_*.ipk` |
+
+1. In LuCI, apply or revert any unsaved changes first. Installing a package can save pending changes.
+2. Copy the package over: `scp -O <file> root@192.168.1.1:/tmp/` (`-O` because Dropbear has no SFTP server).
+3. Run the install command above over SSH.
+4. Choose **OpenBridge** under **System → System → Language and Style → Design**.
+
+`--allow-untrusted` is needed because the package isn't signed. Each release lists SHA-256 checksums.
+
+To upgrade, install the newer package the same way. To remove the theme, run `apk del luci-theme-openbridge` or `opkg remove luci-theme-openbridge`; LuCI goes back to Bootstrap.
+
+If the interface ever fails to load, switch back over SSH:
+
+```sh
+uci set luci.main.mediaurlbase='/luci-static/bootstrap'
+uci commit luci
+```
+
+## How it works
 
 `luci-theme-openbridge` uses a hybrid architecture that pairs authentic OpenBridge shell components with crisp, low-overhead CSS styling across every LuCI view and third-party `luci-app-*` package:
 
@@ -12,7 +47,7 @@ A tool-grade, high-density **OpenBridge Design System** theme for modern **OpenW
 - **Hardware-Matched Icon (`device-icon.ut`)**: The top bar and login page show a line icon resembling the router, chosen by its OpenWrt board name, with a generic router as the default. Adding a device usually takes one line.
 - **Self-Contained & Offline-Ready**: Zero external CDN requests—all styles, icons, web components, and `Noto Sans` typography are served directly from `/www/luci-static/openbridge/`.
 
-### Repository Layout
+### Repository layout
 
 ```text
 .
@@ -39,7 +74,9 @@ A tool-grade, high-density **OpenBridge Design System** theme for modern **OpenW
 
 The frontend lives in `web/` rather than a top-level `src/` because LuCI's `luci.mk` treats `src/` as native code to compile and install.
 
-## Local Development & Preview
+## Development
+
+### Preview without a router
 
 You can develop and test every palette, responsive drawer state, modal, and LuCI view locally without a router:
 
@@ -51,7 +88,7 @@ npm run dev
 
 Open `http://localhost:5173/preview/` in your browser. The preview harness mounts the real `web/src/styles/index.css`, `web/src/shell/openbridge-shell.js`, and `web/src/shell/menu-openbridge.js` against a lightweight mock LuCI `L` runtime with interactive Status Overview, Network Interfaces, Firewall, System settings, UCI Changes modal, and Login (`sysauth.ut`) views.
 
-## Production Build
+### Production build
 
 Build the self-contained OpenWrt static assets into `htdocs/`:
 
@@ -65,7 +102,7 @@ This produces:
 - `htdocs/luci-static/openbridge/openbridge-shell.js`
 - `htdocs/luci-static/resources/menu-openbridge.js`
 
-## Deploying Directly to a Router (GL.iNet GL-MT6000 / OpenWrt 24.10+)
+### Deploying over SSH
 
 `web/scripts/deploy-router.sh` deploys the built theme directly over a single SSH connection using POSIX `tar` (compatible with OpenWrt's BusyBox `ash` and Dropbear SSH without requiring `sftp-server` or GNU flags).
 
@@ -90,9 +127,7 @@ UCI registration performed automatically:
 - `luci.main.mediaurlbase='/luci-static/openbridge'` (only when `--activate` is passed)
 - Clears `/tmp/luci-indexcache*` and `/tmp/luci-modulecache/`
 
-### Switching or Uninstalling
-
-To switch themes in LuCI, navigate to **System → System → Language and Style → Design** and choose **OpenBridge** (or **Bootstrap**).
+### Removing an SSH deployment
 
 To remove the theme cleanly via SSH (automatically reverts to Bootstrap if OpenBridge is active):
 
@@ -108,7 +143,7 @@ uci commit luci
 rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
 ```
 
-## Packaging with the OpenWrt SDK
+### Packaging with the OpenWrt SDK
 
 `web/scripts/build-package.sh` builds installable packages with the official OpenWrt SDK in Docker and writes them to `dist/`. The package is architecture-independent, so one file works on every router of that release series:
 
@@ -118,14 +153,12 @@ rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
 ./web/scripts/build-package.sh 25.12.7    # just one release
 ```
 
-| Router runs | Package | Install on the router |
-|---|---|---|
-| OpenWrt 25.12+ | `.apk` | `apk add --allow-untrusted /tmp/luci-theme-openbridge-*.apk` |
-| OpenWrt 24.10 | `.ipk` | `opkg install /tmp/luci-theme-openbridge_*.ipk` |
+To build in your own SDK or buildroot instead, copy `Makefile`, `htdocs/`, `root/` and `ucode/` to `feeds/luci/themes/luci-theme-openbridge/`. 
+### Releasing
 
-Copy the file over with `scp -O dist/<file> root@192.168.1.1:/tmp/` (`-O` because Dropbear has no SFTP server). Then choose **OpenBridge** under **System → System → Language and Style**.
-
-To build in your own SDK or buildroot instead, copy `Makefile`, `htdocs/`, `root/` and `ucode/` to `feeds/luci/themes/luci-theme-openbridge/`. Bump `PKG_VERSION` in the `Makefile` for each release: it also busts browser caches of the CSS and JS.
+1. Bump `PKG_VERSION` in the `Makefile`, which also makes browsers fetch the new CSS and JS, and `version` in `web/package.json`.
+2. Run `npm run build` in `web/` and commit the result.
+3. Push a matching tag, such as `v0.3.0`. CI builds both packages and attaches them, with checksums, to a draft GitHub release for you to review and publish.
 
 ## License
 

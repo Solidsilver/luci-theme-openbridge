@@ -11,7 +11,7 @@ LUCI_TITLE:=OpenBridge Theme
 LUCI_DESCRIPTION:=Tool-grade OpenBridge Design System theme for modern OpenWrt LuCI
 LUCI_DEPENDS:=+luci-base
 
-PKG_VERSION:=0.2.0
+PKG_VERSION:=0.3.0
 PKG_RELEASE:=1
 
 PKG_LICENSE:=AGPL-3.0-only

@@ -498,7 +498,6 @@ function renderLoginScreen() {
     id: 'luci_password',
     type: 'password',
     autocomplete: 'current-password',
-    placeholder: 'Enter router password',
   });
 
   const loginForm = E('form', {
@@ -578,11 +577,11 @@ function renderLoginScreen() {
       E('span', {}, [
         'Powered by ',
         E('a', { href: 'https://github.com/openwrt/luci', target: '_blank', rel: 'noreferrer' }, [
-          'LuCI openwrt-26.12 branch (26.328.42100~a4e91c0)',
+          'LuCI openwrt-25.12 branch (26.328.42100~a4e91c0)',
         ]),
         ' / ',
         E('a', { href: 'https://openwrt.org/', target: '_blank', rel: 'noreferrer' }, [
-          'OpenWrt 26.12.6 (r28427-6df0e3d02a)',
+          'OpenWrt 25.12.7 (r33553-be3d18fc70)',
         ]),
       ]),
     ]),
