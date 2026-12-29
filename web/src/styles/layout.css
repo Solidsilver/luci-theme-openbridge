@@ -80,12 +80,11 @@ obc-top-bar#ob-topbar {
   border-bottom: 1px solid var(--border-divider-color);
 }
 
-/* Ensure slotted OpenWrt brand logo inherits crisp OpenBridge sizing and palette contrast */
+/* Ensure the slotted device icon inherits crisp OpenBridge sizing and palette contrast */
 #ob-topbar [slot="app-icon"] {
   display: block;
   width: 24px;
   height: 24px;
-  padding: 1px;
   flex-shrink: 0;
   color: var(--element-active-color);
 }

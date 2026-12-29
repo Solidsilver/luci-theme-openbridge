@@ -1,3 +1,4 @@
+/*! luci-theme-openbridge | AGPL-3.0-only | see licenses/NOTICE */
 var w=o=>(e,t)=>{if(t!==void 0)t.addInitializer(()=>{customElements.get(o)||customElements.define(o,e)});else{if(customElements.get(o))return;customElements.define(o,e)}};function i(o,e,t,r){var a=arguments.length,l=a<3?e:r,s;if(typeof Reflect=="object"&&typeof Reflect.decorate=="function")l=Reflect.decorate(o,e,t,r);else for(var d=o.length-1;d>=0;d--)(s=o[d])&&(l=(a<3?s(l):a>3?s(e,t,l):s(e,t))||l);return a>3&&l&&Object.defineProperty(e,t,l),l}/**
  * @license
  * Copyright 2019 Google LLC

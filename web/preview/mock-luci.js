@@ -448,21 +448,11 @@ function notify(message, variant = 'info') {
 /* ============================================================================
  * 6. Login (`sysauth.ut`) Preview Mode
  * ========================================================================== */
-const OPENWRT_LOGO_PATH =
-  'm255.9 267.3c-19.2-.3-35 14.9-35.3 34.1s14.9 35 34.1 35.3h1.3c19.2-.3 34.5-16.2 34.1-35.3-.4-18.7-15.5-33.8-34.2-34.1M42.6 88.7l36.2 36.2c47-47.1 110.7-73.4 177.2-73.3 66.5-.1 130.3 26.4 177.2 73.3l36.2-36.2C414.8 34 339.3 0 256 0 172.6 0 97.1 34 42.6 88.7m65.2 65.2 36.2 36.2c29.7-29.7 70-46.4 112-46.4s82.3 16.6 112 46.4l36.2-36.2C366.3 116 313.8 92.2 256 92.2S145.7 116 107.8 153.9m64.8 64.9 36.2 36.2c26-26 68.3-26 94.3 0l36.2-36.2c-22-22.1-52.1-34.5-83.3-34.3-32.3-.1-61.8 13-83.4 34.3m211.6-9.9c19.8 27 30.5 59.7 30.5 93.2 0 87.6-71.3 158.8-158.8 158.8-87.6 0-158.8-71.3-158.8-158.8 0-34.8 11.3-67 30.5-93.2l-36.5-36.5C61.8 209.3 45.9 255 46 302.1 46 417.7 140.3 512 255.9 512s209.9-94.3 209.9-209.9c0-48.9-17.1-94-45-129.7z';
-
-function createOpenWrtLogo() {
-  const svgNs = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNs, 'svg');
-  svg.setAttribute('class', 'ob-brand-logo');
-  svg.setAttribute('viewBox', '0 0 512 512');
-  svg.setAttribute('fill', 'currentColor');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-  const path = document.createElementNS(svgNs, 'path');
-  path.setAttribute('d', OPENWRT_LOGO_PATH);
-  svg.appendChild(path);
-  return svg;
+// Same icon as the top bar in index.html (device-icon.ut picks it on a router)
+function createDeviceIcon() {
+  const icon = document.querySelector('#ob-topbar .ob-device-icon').cloneNode(true);
+  icon.removeAttribute('slot');
+  return icon;
 }
 
 let loginErrorVisible = false;
@@ -547,7 +537,7 @@ function renderLoginScreen() {
   const loginShell = E('div', { class: 'ob-login-shell' }, [
     E('header', { class: 'ob-login-topbar' }, [
       E('div', { class: 'ob-login-topbar-brand' }, [
-        createOpenWrtLogo(),
+        createDeviceIcon(),
         E('span', {}, ['GL-MT6000']),
       ]),
       E('div', { class: 'ob-login-topbar-actions' }, [
@@ -571,7 +561,7 @@ function renderLoginScreen() {
       E('section', { class: 'ob-login-card' }, [
         E('div', { class: 'ob-login-header' }, [
           E('div', { class: 'ob-login-badge', 'aria-hidden': 'true' }, [
-            createOpenWrtLogo(),
+            createDeviceIcon(),
           ]),
           E('div', { class: 'ob-login-title-group' }, [
             E('h1', { class: 'ob-login-title' }, ['Authorization Required']),

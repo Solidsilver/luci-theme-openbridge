@@ -43,6 +43,39 @@ function pruneCssPlugin() {
   };
 }
 
+// Ship the licence texts next to the assets, so both the package and
+// deploy-router.sh install them, and point to them from the bundles.
+function licensesPlugin() {
+  const root = path.resolve(__dirname, '..');
+  const banner = '/*! luci-theme-openbridge | AGPL-3.0-only | see licenses/NOTICE */\n';
+  return {
+    name: 'openbridge-licenses',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        for (const item of Object.values(bundle)) {
+          if (item.type === 'chunk') item.code = banner + item.code;
+          else if (item.fileName.endsWith('.css')) item.source = banner + item.source;
+        }
+        const files = [
+          'NOTICE',
+          'LICENSE',
+          ...fs.readdirSync(path.join(root, 'LICENSES')).map((file) => `LICENSES/${file}`),
+        ];
+        for (const file of files) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `licenses/${file}`,
+            source: fs.readFileSync(path.join(root, file)),
+          });
+        }
+      },
+    },
+  };
+}
+
 function openbridgeLuciPlugin() {
   let isBuild = false;
 
@@ -103,7 +136,7 @@ function openbridgeLuciPlugin() {
 
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? './' : '/',
-  plugins: [openbridgeLuciPlugin(), pruneCssPlugin()],
+  plugins: [openbridgeLuciPlugin(), pruneCssPlugin(), licensesPlugin()],
   server: {
     port: 5173,
     open: false,

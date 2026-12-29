@@ -142,6 +142,7 @@ REQUIRED_FILES=(
 	"$TPL_SRC/header.ut"
 	"$TPL_SRC/footer.ut"
 	"$TPL_SRC/sysauth.ut"
+	"$TPL_SRC/device-icon.ut"
 	"$STATIC_SRC/cascade.css"
 	"$STATIC_SRC/openbridge-shell.js"
 	"$MENU_SRC"

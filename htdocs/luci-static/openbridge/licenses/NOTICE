@@ -1,0 +1,36 @@
+luci-theme-openbridge
+Copyright 2026 luci-theme-openbridge contributors
+
+The theme as distributed, including the built files in htdocs/ and the
+.apk/.ipk packages, is licensed under the GNU Affero General Public License,
+version 3 only (LICENSE), because it includes OpenBridge Web Components 2.1.1.
+
+The theme's own source code (everything here except the third-party material
+below) is also available separately under the Apache License 2.0
+(LICENSES/Apache-2.0.txt). Contributions are accepted under Apache-2.0.
+
+Third-party material:
+
+- OpenBridge Web Components 2.1.1, Copyright (c) OpenBridge Components AS.
+  AGPL-3.0-only, and additionally Apache-2.0 from 180 days after its release
+  (LICENSES/OpenBridge.txt). Bundled into openbridge-shell.js and cascade.css;
+  the build removes unused parts of its stylesheet.
+  Source: https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents
+- Lit, Copyright (c) 2017, 2020 Google LLC.
+  BSD-3-Clause (LICENSES/Lit-BSD-3-Clause.txt). Bundled into openbridge-shell.js.
+- Noto Sans, Copyright 2022 The Noto Project Authors.
+  SIL Open Font License 1.1 (LICENSES/NotoSans-OFL-1.1.txt).
+  NotoSans-*.woff2 are subsets of the original font.
+- Feather icons, Copyright (c) 2013-2023 Cole Bemis.
+  MIT (LICENSES/Feather-MIT.txt). Some sidebar icons, in menu-openbridge.js.
+- LuCI, Copyright 2008 Steven Barth, 2012 David Menting,
+  2008-2022 Jo-Philipp Wich. Apache-2.0. The templates in ucode/ are derived
+  from its Bootstrap theme.
+
+The complete source, including the build scripts, is in the project's
+repository; web/package-lock.json pins the exact versions of the npm packages.
+
+This is an independent project, not affiliated with or endorsed by OpenWrt or
+OpenBridge. OpenWrt is a trademark owned by Software Freedom
+Conservancy (https://openwrt.org).
+Other names and logos belong to their respective owners.

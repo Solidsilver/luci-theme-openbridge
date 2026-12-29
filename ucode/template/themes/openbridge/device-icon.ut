@@ -1,0 +1,67 @@
+{#
+ Copyright 2026 luci-theme-openbridge contributors
+ Licensed to the public under the Apache License 2.0.
+
+ Line icon resembling the router's hardware, chosen by board name.
+ Scope: boardinfo (from `ubus call system board`), slot (optional).
+
+ To support another device, add its board name to a rule below. The first
+ matching rule wins; anything unmatched gets the generic router.
+-#}
+
+{%
+	const rules = [
+		[ 'four',    /^(glinet,gl-mt6000|xiaomi,mi-router-ax3000t|tplink,archer-ax23)/ ],
+		[ 'travel',  /^glinet,(gl-mt1300|gl-mt3000|mt3000)/ ],
+		[ 'wrt',     /^linksys,wrt(1900ac|3200acm|32x)/ ],
+		[ 'array',   /^xiaomi,(ax3600|redmi-router-ax6s)/ ],
+		[ 'three',   /^openwrt,one$/ ],
+		[ 'tower',   /^linksys,mx(4200|4300|5300|8500)/ ],
+		[ 'ceiling', /^ubnt,unifi(-6-|-nanohd|-ap$|-ap-lr|-ap-pro|ac-lite|ac-lr|ac-pro)/ ],
+		[ 'wired',   /^ubnt,edgerouter-x/ ],
+		[ 'gateway', /^(friendlyarm,nanopi-r|glinet,(gl-)?mt2500)/ ],
+		[ 'board',   /^(raspberrypi|bananapi),/ ]
+	];
+
+	let shape = 'router';
+
+	if (match(boardinfo?.release?.target ?? '', /^(x86|armsr)\//)) {
+		shape = 'pc';
+	}
+	else {
+		for (let rule in rules) {
+			if (match(boardinfo?.board_name ?? '', rule[1])) {
+				shape = rule[0];
+				break;
+			}
+		}
+	}
+-%}
+
+<svg{% if (slot): %} slot="{{ slot }}"{% endif %} class="ob-device-icon" data-shape="{{ shape }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if (shape == 'four'): %}
+	<rect x="2.5" y="14" width="19" height="6.5" rx="2"/><path d="M5 14 3.5 4M9.6 14 9.2 4M14.4 14 14.8 4M19 14 20.5 4M10 17.25h4"/>
+{% elif (shape == 'travel'): %}
+	<rect x="6.5" y="10" width="11" height="10.5" rx="2.5"/><path d="M3 18V5M21 18V5M3 17h3.5M17.5 17H21M12 15.25h.01"/>
+{% elif (shape == 'wrt'): %}
+	<path d="M4.5 11.5h15l2 7h-19zM5.5 18.5v2M18.5 18.5v2M5.5 11.5V3M10 11.5V5.5M14 11.5V5.5M18.5 11.5V3M8 15h8"/>
+{% elif (shape == 'array'): %}
+	<rect x="2" y="15.5" width="20" height="5" rx="2"/><path d="M4.4 15.5v-10M8.2 15.5v-10M12 15.5v-10M15.8 15.5v-10M19.6 15.5v-10"/>
+{% elif (shape == 'three'): %}
+	<rect x="4" y="13" width="16" height="7.5" rx="1"/><path d="M6.5 13V4M12 13V4M17.5 13V4M7.5 16.75H10M14 16.75h2.5"/>
+{% elif (shape == 'tower'): %}
+	<rect x="6.5" y="2.5" width="11" height="19" rx="3.2"/><path d="M10 6.2h4M12 17.8h.01"/>
+{% elif (shape == 'ceiling'): %}
+	<circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="12" r="4.2"/>
+{% elif (shape == 'wired'): %}
+	<rect x="2.5" y="7.5" width="19" height="9" rx="1.5"/><path d="M6 13.3v-2.6M9 13.3v-2.6M12 13.3v-2.6M15 13.3v-2.6M18 13.3v-2.6"/>
+{% elif (shape == 'gateway'): %}
+	<rect x="4.5" y="7" width="15" height="13" rx="2"/><path d="M8 7V4M12 7V4M16 7V4M9 16.2v-4h6v4"/>
+{% elif (shape == 'board'): %}
+	<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><rect x="6" y="11" width="5" height="4.5" rx="0.5"/><path d="M6 8.1h.01M9 8.1h.01M12 8.1h.01M15 8.1h.01M18 8.1h.01M15 11.9h3M15 15.2h3"/>
+{% elif (shape == 'pc'): %}
+	<rect x="2.5" y="7" width="19" height="9.5" rx="2"/><circle cx="17.3" cy="11.75" r="1.5"/><path d="M6 11.75h5M6 16.5v2.5M18 16.5v2.5"/>
+{% else %}
+	<rect x="3" y="13" width="18" height="7.5" rx="2"/><path d="M7 13V4M17 13V4M7 16.75h.01M10.5 16.75h.01M14.5 16.75h2.5"/>
+{% endif %}
+</svg>
