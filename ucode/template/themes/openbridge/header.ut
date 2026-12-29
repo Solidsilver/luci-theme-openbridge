@@ -54,6 +54,7 @@
 
 	<body class="lang_{{ dispatcher.lang }}{{ body_class ? ` ${body_class}` : '' }}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
 		{% if (!blank_page): %}
+		<a class="ob-skip-link" href="#maincontent">{{ _('Skip to content') }}</a>
 		<script>
 			(function () {
 				try {
@@ -113,7 +114,8 @@
 			<div id="ob-sidebar-backdrop" aria-hidden="true"></div>
 
 			<div id="ob-main">
-				<div id="maincontent" class="container">
+				<main id="maincontent" class="container" tabindex="-1">
+					<h1 class="ob-sr-only">{{ striptags(dispatched?.title ? _(dispatched.title) : (boardinfo.hostname ?? 'OpenWrt')) }}</h1>
 					{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
 						<div class="alert-message warning">
 							<h4>{{ _('No password set!') }}</h4>

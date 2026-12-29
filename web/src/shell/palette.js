@@ -5,7 +5,7 @@
  * and `<html data-darkmode="true|false">` (LuCI built-in dark mode contract).
  */
 
-import { labelPaletteOptions, labelDimmingButton } from './a11y.js';
+import { PALETTE_LABELS, labelPaletteOptions, labelDimmingButton, paletteButton, setExpanded } from './a11y.js';
 
 export const THEME_STORAGE_KEY = 'obc-theme-pref';
 export const VALID_PALETTES = Object.freeze(['night', 'dusk', 'day', 'bright']);
@@ -91,6 +91,13 @@ export function createPaletteManager() {
     return currentPalette;
   }
 
+  /** Under Auto the highlighted palette was picked by the system, so say so. */
+  function autoDescription(toggle) {
+    toggle.dataset.obDescription ??= toggle.getAttribute('description') || '';
+    if (currentPref !== 'auto') return toggle.dataset.obDescription;
+    return `Now: ${PALETTE_LABELS[currentPalette]}`;
+  }
+
   function syncControls() {
     syncingControls = true;
     try {
@@ -111,6 +118,7 @@ export function createPaletteManager() {
       const autoToggle = document.getElementById('ob-auto-theme-toggle');
       if (autoToggle) {
         autoToggle.checked = currentPref === 'auto';
+        autoToggle.description = autoDescription(autoToggle);
       }
 
       const topBar = document.getElementById('ob-topbar');
@@ -122,8 +130,9 @@ export function createPaletteManager() {
       const loginDimBtn = document.getElementById('ob-login-dimming-btn');
       if (loginDimBtn) {
         loginDimBtn.activated = popoverOpen;
-        loginDimBtn.setAttribute('aria-expanded', popoverOpen ? 'true' : 'false');
       }
+
+      setExpanded(paletteButton, topBar ?? loginDimBtn, popoverOpen);
 
       const popover = document.getElementById('ob-brilliance-popover');
       if (popover) {
@@ -255,6 +264,7 @@ export function createPaletteManager() {
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && popoverOpen) {
           setPopoverOpen(false);
+          paletteButton()?.focus();
         }
       });
     }

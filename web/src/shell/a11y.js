@@ -7,12 +7,46 @@
  *   top-bar dimming button accessible names that match the rest of the UI.
  */
 
-const PALETTE_LABELS = Object.freeze({
+export const PALETTE_LABELS = Object.freeze({
   night: 'Night',
   dusk: 'Dusk',
   day: 'Day',
   bright: 'Bright',
 });
+
+/** Native <button> inside an <obc-icon-button> host. */
+function innerButton(host) {
+  return host?.shadowRoot?.querySelector('button') ?? null;
+}
+
+/** Native <button> of an icon button rendered in the top bar's shadow root. */
+export function topBarButton(topBar, selector) {
+  return innerButton(topBar?.shadowRoot?.querySelector(selector));
+}
+
+/** aria-expanded has to sit on the focusable inner button, not the host. */
+export async function setExpanded(getButton, component, expanded) {
+  if (!component) return;
+  try {
+    await component.updateComplete;
+    await component.shadowRoot?.querySelector('obc-icon-button')?.updateComplete;
+  } catch {
+    return;
+  }
+  getButton()?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+}
+
+export function setMenuButtonExpanded(topBar, expanded) {
+  return setExpanded(() => topBarButton(topBar, '.menu-button obc-icon-button'), topBar, expanded);
+}
+
+/** The button that opens the palette popover, on either page type. */
+export function paletteButton() {
+  return (
+    topBarButton(document.getElementById('ob-topbar'), '.dimming-button') ??
+    innerButton(document.getElementById('ob-login-dimming-btn'))
+  );
+}
 
 export const PALETTE_CONTROL_LABEL = 'Day/Night';
 
@@ -90,10 +124,18 @@ export async function labelPaletteOptions(menu) {
   } catch {
     return;
   }
+  // The group pushes its own type down to every option
+  const group = menu.shadowRoot?.querySelector('obc-toggle-button-group');
+  if (group) group.type = 'icon-text-under';
   const options = menu.shadowRoot?.querySelectorAll('obc-toggle-button-option[value]') ?? [];
   for (const option of options) {
     const label = PALETTE_LABELS[option.getAttribute('value')];
     if (!label) continue;
+    // Sun/cloud icons are ambiguous on their own: show the palette name too
+    if (!option.dataset.obLabelled) {
+      option.dataset.obLabelled = 'true';
+      option.append(label);
+    }
     try {
       await option.updateComplete;
     } catch {

@@ -39,7 +39,6 @@ body {
   font-size: var(--ob-text-base);
   font-weight: var(--ob-font-weight-regular);
   line-height: var(--ob-leading-base);
-  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -687,10 +686,6 @@ header [data-indicator="uci-changes"][data-style="active"]:hover::before {
     visibility: visible;
   }
 
-  #maincontent.container {
-    padding: 12px 12px 20px;
-  }
-
   #indicators > [data-indicator],
   header [data-indicator] {
     padding: 0 6px;
@@ -726,25 +721,27 @@ header [data-indicator="uci-changes"][data-style="active"]:hover::before {
   margin-right: auto;
 }
 
+/* --ob-main-gutter is also read by the docked .cbi-page-actions bar so it can
+   bleed edge to edge. */
 #maincontent.container {
+  --ob-main-gutter: 20px;
   flex: 1 1 auto;
-  padding: 16px 20px 24px;
+  padding: 16px var(--ob-main-gutter) 24px;
+}
+
+#maincontent:focus {
+  outline: none;
 }
 
 #view {
   min-width: 0;
 }
 
-/* Horizontal gutter of #maincontent, read by the docked .cbi-page-actions bar
-   so it can bleed edge to edge. Mirrors the padding set above/in the drawer
-   breakpoint (20px desktop, 12px below 960px). */
-#maincontent.container {
-  --ob-main-gutter: 20px;
-}
-
 @media screen and (max-width: 959.98px) {
   #maincontent.container {
     --ob-main-gutter: 12px;
+    padding-top: 12px;
+    padding-bottom: 20px;
   }
 }
 

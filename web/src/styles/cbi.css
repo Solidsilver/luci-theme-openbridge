@@ -892,6 +892,17 @@ table table td,
 
 /* Grid-section headers are many short columns that may need to wrap when the
    viewport is narrow; only force single-line titles where there is room. */
+/* Long command lines (Processes) must not push the row's buttons off screen */
+.table .td[data-title="Command" i] {
+  overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 1199.98px) {
+  .table .tr.table-titles > .th {
+    white-space: normal;
+  }
+}
+
 .table.cbi-section-table .tr.cbi-section-table-titles > .th,
 .table.cbi-section-table .tr.table-titles > .th {
   white-space: normal;
@@ -1031,13 +1042,12 @@ table table td,
   }
 }
 
-/* Responsive mobile table stacking for LuCI tables with [data-title] */
+/* Phones: tables whose cells carry [data-title] become labelled cards. */
 @media screen and (max-width: 719.98px) {
-  .table.cbi-section-table,
-  .table.leases,
-  .table.lases,
-  .table.lases6,
-  .table.assoclist {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) {
     display: block;
     width: 100%;
     margin-left: 0;
@@ -1046,21 +1056,24 @@ table table td,
     background: transparent;
   }
 
-  .table.cbi-section-table .tr.table-titles,
-  .table.cbi-section-table .tr.cbi-section-table-titles,
-  .table.cbi-section-table .tr.cbi-section-table-descr,
-  .table.leases .tr.table-titles,
-  .table.lases .tr.table-titles,
-  .table.lases6 .tr.table-titles,
-  .table.assoclist .tr.table-titles {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) > tbody {
+    display: block;
+  }
+
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .tr:is(.table-titles, .cbi-section-table-titles, .cbi-section-table-descr) {
     display: none;
   }
 
-  .table.cbi-section-table .tr,
-  .table.leases .tr,
-  .table.lases .tr,
-  .table.lases6 .tr,
-  .table.assoclist .tr {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .tr:not(.table-titles, .cbi-section-table-titles, .cbi-section-table-descr) {
     display: flex;
     flex-direction: column;
     margin-bottom: 10px;
@@ -1070,34 +1083,34 @@ table table td,
     background-color: var(--container-global-color);
   }
 
-  .table.cbi-section-table .td,
-  .table.leases .td,
-  .table.lases .td,
-  .table.lases6 .td,
-  .table.assoclist .td {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     width: 100% !important;
+    min-width: 0;
     padding: 5px 0;
     border-top: 1px solid var(--border-divider-color);
     text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
-  .table.cbi-section-table .td:first-child,
-  .table.leases .td:first-child,
-  .table.lases .td:first-child,
-  .table.lases6 .td:first-child,
-  .table.assoclist .td:first-child {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td:first-child {
     border-top: none;
   }
 
-  .table.cbi-section-table .td[data-title]::before,
-  .table.leases .td[data-title]::before,
-  .table.lases .td[data-title]::before,
-  .table.lases6 .td[data-title]::before,
-  .table.assoclist .td[data-title]::before {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td[data-title]:not([data-title=""])::before {
     content: attr(data-title);
     font-size: var(--ob-text-xs);
     font-weight: var(--ob-font-weight-semibold);
@@ -1106,13 +1119,35 @@ table table td,
     color: var(--element-inactive-color);
     font-family: var(--ob-font-sans);
     text-align: left;
+    overflow-wrap: normal;
     flex: 0 0 auto;
   }
 
-  .table.cbi-section-table .td.cbi-section-actions {
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td.cbi-section-actions {
     justify-content: flex-end;
     padding-top: 8px;
     padding-bottom: 0;
+  }
+
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td.cbi-section-actions > * {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* Tables with a header row but no cell labels cannot become cards: let them
+     scroll sideways inside their own box instead of running off the page. */
+  .table:has(> .tr.table-titles, > tbody > .tr.table-titles):not(
+      .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+      :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+    ) {
+    display: block;
+    overflow-x: auto;
   }
 }
 
@@ -1261,9 +1296,9 @@ input[type="submit"] {
 .cbi-button-fieldadd:hover,
 .cbi-button-add:hover,
 .cbi-button-save:hover {
-  background-color: var(--running-enabled-background-color);
-  border-color: var(--running-enabled-border-color);
-  color: var(--on-running-active-color);
+  background-color: var(--ob-positive-bg);
+  border-color: var(--ob-positive-border);
+  color: var(--ob-positive-fg);
 }
 
 /* Medium: Negative / Remove outline — red text + border, red fill on hover */
@@ -1279,17 +1314,17 @@ input[type="submit"] {
 .cbi-button-negative:hover,
 .cbi-section-remove .cbi-button:hover,
 .cbi-button-remove:hover {
-  background-color: var(--alarm-enabled-background-color);
-  border-color: var(--alarm-enabled-border-color);
-  color: var(--on-alarm-active-color);
+  background-color: var(--ob-negative-bg);
+  border-color: var(--ob-negative-border);
+  color: var(--ob-negative-fg);
 }
 
 .cbi-button-negative:active,
 .cbi-section-remove .cbi-button:active,
 .cbi-button-remove:active {
-  background-color: var(--alarm-pressed-background-color);
-  border-color: var(--alarm-pressed-border-color);
-  color: var(--on-alarm-active-color);
+  background-color: var(--ob-negative-bg-hover);
+  border-color: var(--ob-negative-border-hover);
+  color: var(--ob-negative-fg);
 }
 
 /* Low: per-row table actions are ghost buttons. Filled/.important variants
@@ -1349,9 +1384,9 @@ input[type="submit"] {
   :is(.cbi-button-negative, .cbi-button-remove):where(:not(.cbi-dropdown, .important)):hover,
 :is(.td, .cbi-section-actions)
   :is(.cbi-button-negative, .cbi-button-remove):where(:not(.cbi-dropdown, .important)):active {
-  background-color: var(--alarm-enabled-background-color);
-  border-color: var(--alarm-enabled-border-color);
-  color: var(--on-alarm-active-color);
+  background-color: var(--ob-negative-bg);
+  border-color: var(--ob-negative-border);
+  color: var(--ob-negative-fg);
 }
 
 /* Escalating negative pair in a row (Processes: Terminate before Kill): the
@@ -1402,16 +1437,16 @@ input[type="submit"] {
 /* Positive filled (dialogs & third-party apps) */
 .btn.success,
 .cbi-button-positive.important {
-  background-color: var(--running-enabled-background-color);
-  border-color: var(--running-enabled-border-color);
-  color: var(--on-running-active-color);
+  background-color: var(--ob-positive-bg);
+  border-color: var(--ob-positive-border);
+  color: var(--ob-positive-fg);
 }
 
 .btn.success:hover,
 .cbi-button-positive.important:hover {
-  background-color: var(--running-hover-background-color);
-  border-color: var(--running-hover-border-color);
-  color: var(--on-running-active-color);
+  background-color: var(--ob-positive-bg-hover);
+  border-color: var(--ob-positive-border-hover);
+  color: var(--ob-positive-fg);
 }
 
 /* When Save sits next to Save & Apply (or its "Apply unchecked" state),
@@ -1458,17 +1493,17 @@ input[type="submit"] {
 .btn.danger,
 .btn.error,
 .cbi-button-negative.important {
-  background-color: var(--alarm-enabled-background-color);
-  border-color: var(--alarm-enabled-border-color);
-  color: var(--on-alarm-active-color);
+  background-color: var(--ob-negative-bg);
+  border-color: var(--ob-negative-border);
+  color: var(--ob-negative-fg);
 }
 
 .btn.danger:hover,
 .btn.error:hover,
 .cbi-button-negative.important:hover {
-  background-color: var(--alarm-hover-background-color);
-  border-color: var(--alarm-hover-border-color);
-  color: var(--on-alarm-active-color);
+  background-color: var(--ob-negative-bg-hover);
+  border-color: var(--ob-negative-border-hover);
+  color: var(--ob-negative-fg);
 }
 
 .btn.large {
@@ -2865,6 +2900,7 @@ div.cbi-value var.cbi-tooltip-container,
 /* ── Alert Banners (.alert-message) ────────────────────────────────────── */
 
 .alert-message {
+  --ob-alert-fill: var(--alert-caution-container-background-color);
   position: relative;
   padding: 10px 14px;
   margin-bottom: 12px;
@@ -2886,6 +2922,7 @@ div.cbi-value var.cbi-tooltip-container,
 }
 
 .alert-message.warning {
+  --ob-alert-fill: var(--alert-warning-container-background-color);
   background-color: var(--alert-warning-container-background-color);
   border-color: var(--alert-warning-container-border-color);
   border-left-color: var(--alert-warning-color);
@@ -2894,6 +2931,7 @@ div.cbi-value var.cbi-tooltip-container,
 
 .alert-message.danger,
 .alert-message.error {
+  --ob-alert-fill: var(--alert-alarm-container-background-color);
   background-color: var(--alert-alarm-container-background-color);
   border-color: var(--alert-alarm-container-border-color);
   border-left-color: var(--alert-alarm-color);
@@ -2901,6 +2939,7 @@ div.cbi-value var.cbi-tooltip-container,
 }
 
 .alert-message.success {
+  --ob-alert-fill: var(--alert-running-container-background-color);
   background-color: var(--alert-running-container-background-color);
   border-color: var(--alert-running-container-border-color);
   border-left-color: var(--alert-running-color);
@@ -2912,6 +2951,12 @@ div.cbi-value var.cbi-tooltip-container,
   border-color: var(--border-outline-color);
   border-left-color: var(--element-neutral-color);
   color: var(--element-active-color);
+}
+
+/* Day's container fills are saturated enough to compete with page content:
+   keep the coloured edge, soften the fill. */
+:root[data-obc-theme="day"] .alert-message:not(.modal, .notice, .info) {
+  background-color: color-mix(in srgb, var(--ob-alert-fill) 38%, var(--container-global-color));
 }
 
 .alert-message h4,

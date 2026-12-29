@@ -224,8 +224,13 @@ return baseclass.extend({
 			const activeClass = isActive ? ' active' : '';
 			const className = 'tabmenu-item-' + child.name + activeClass;
 
+			const linkAttrs = { 'href': L.url(url, child.name) };
+			if (isActive) {
+				linkAttrs['aria-current'] = 'page';
+			}
+
 			ul.appendChild(E('li', { 'class': className }, [
-				E('a', { 'href': L.url(url, child.name) }, [ _(child.title) ])
+				E('a', linkAttrs, [ _(child.title) ])
 			]));
 
 			if (isActive) {
@@ -331,6 +336,7 @@ return baseclass.extend({
 
 				const groupLi = E('li', {
 					'class': groupClass,
+					'data-nav-name': child.name,
 					'data-nav-section': sectionKey,
 					'data-nav-text': _(child.title).toLowerCase()
 				}, [
@@ -507,9 +513,7 @@ return baseclass.extend({
 					if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
 				}
 			} else {
-				const sectionKey = group.getAttribute('data-nav-section') || '';
-				const isActive = group.classList.contains('is-active');
-				const shouldBeOpen = isActive || (this._openGroups && this._openGroups.has(sectionKey));
+				const shouldBeOpen = this._openGroups && this._openGroups.has(group.getAttribute('data-nav-name'));
 				group.classList.toggle('is-open', Boolean(shouldBeOpen));
 				if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shouldBeOpen ? 'true' : 'false');
 			}

@@ -67,6 +67,21 @@
   --ob-shadow-raised: var(--shadow-raised);
   --ob-shadow-floating: var(--shadow-floating);
   --ob-shadow-overlay: var(--shadow-overlay);
+
+  /* Filled "positive" buttons (Log in, Add, dialogs) */
+  --ob-positive-bg: var(--running-enabled-background-color);
+  --ob-positive-border: var(--running-enabled-border-color);
+  --ob-positive-bg-hover: var(--running-hover-background-color);
+  --ob-positive-border-hover: var(--running-hover-border-color);
+  --ob-positive-fg: var(--on-running-active-color);
+
+  /* Filled destructive buttons (Delete, Kill, reset dialogs) */
+  --ob-negative-bg: var(--alarm-enabled-background-color);
+  --ob-negative-border: var(--alarm-enabled-border-color);
+  --ob-negative-bg-hover: var(--alarm-hover-background-color);
+  --ob-negative-border-hover: var(--alarm-hover-border-color);
+  --ob-negative-fg: var(--on-alarm-active-color);
+
   --ob-focus-ring: 0 0 0 2px var(--border-focus-color);
   --ob-focus-ring-error: 0 0 0 2px var(--alert-alarm-color);
   /* Error message text. OpenBridge's alarm red is tuned for fills/strokes and
@@ -152,6 +167,13 @@
   --ob-error-text-color: #ff7a70; /* ≈6:1 on dusk surfaces */
 }
 
+/* Some of Dusk's fills are slightly too light for their labels (4.1-4.3:1) */
+:root[data-obc-theme="dusk"] {
+  --ob-positive-bg-hover: color-mix(in srgb, var(--running-enabled-background-color) 92%, black);
+  --ob-negative-bg: color-mix(in srgb, var(--alarm-enabled-background-color) 92%, black);
+  --ob-negative-bg-hover: color-mix(in srgb, var(--alarm-enabled-background-color) 84%, black);
+}
+
 :root[data-obc-theme="bright"] {
   color-scheme: light;
   /* Bright mode increases stroke contrast for direct-sunlight legibility. */
@@ -160,6 +182,18 @@
 }
 
 :root[data-obc-theme="night"] {
+  /* OpenBridge's night running fill puts black on mid green (2.98:1). Use the
+     dark running container with regular night text instead. */
+  --ob-positive-bg: var(--alert-running-container-background-color);
+  --ob-positive-border: var(--alert-running-color);
+  --ob-positive-bg-hover: var(--flat-activated-background-color);
+  --ob-positive-border-hover: var(--alert-running-color);
+  --ob-positive-fg: var(--element-active-color);
+  --ob-negative-bg: var(--alert-alarm-container-background-color);
+  --ob-negative-border: var(--alert-alarm-color);
+  --ob-negative-bg-hover: var(--flat-activated-background-color);
+  --ob-negative-border-hover: var(--alert-alarm-color);
+  --ob-negative-fg: var(--element-active-color);
   /* Night mode uses pure black canvas and amber-red low-luminance surfaces.
      OpenBridge sets --flat-hover-background-color to transparent in night mode
      and uses --flat-hover-border-color instead; use a restrained tint for table

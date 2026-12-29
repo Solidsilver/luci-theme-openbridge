@@ -27,6 +27,7 @@
   <script type="module" src="../src/shell/openbridge-shell.js"></script>
 </head>
 <body class="lang_en" data-page="admin-status-overview">
+  <a class="ob-skip-link" href="#maincontent">Skip to content</a>
   <script>
     (function () {
       try {
@@ -86,11 +87,12 @@
     <div id="ob-sidebar-backdrop" aria-hidden="true"></div>
 
     <div id="ob-main">
-      <div id="maincontent" class="container">
+      <main id="maincontent" class="container" tabindex="-1">
+        <h1 class="ob-sr-only">Overview</h1>
         <div id="tabmenu" style="display:none"></div>
         <div id="ob-preview-banner"></div>
         <div id="view"></div>
-      </div>
+      </main>
 
       <footer id="ob-footer">
         <span>

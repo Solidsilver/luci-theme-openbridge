@@ -1,0 +1,160 @@
+/*
+ * User-preference and input-modality overrides. Imported last so these win
+ * over the component rules at equal specificity.
+ */
+
+.ob-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ob-skip-link {
+  position: fixed;
+  top: 6px;
+  left: 6px;
+  z-index: 1000;
+  padding: 8px 14px;
+  border: 1px solid var(--border-focus-color);
+  border-radius: var(--ob-radius-sm);
+  background-color: var(--container-global-color);
+  color: var(--element-active-color);
+  font-weight: var(--ob-font-weight-semibold);
+}
+
+.ob-skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* ── Touch: comfortable targets, and 16px fields so iOS does not zoom ──── */
+
+@media (pointer: coarse) {
+  :root {
+    --ob-control-height: 40px;
+    --ob-control-height-sm: 36px;
+  }
+
+  .ob-nav-group-toggle,
+  .ob-nav-leaf-link,
+  .ob-nav-link,
+  .tabs > li > a,
+  .cbi-tabmenu > li > a {
+    height: 44px;
+  }
+
+  #ob-nav-filter {
+    height: 40px;
+  }
+
+  #ob-nav-filter,
+  input:where(:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"])),
+  select,
+  textarea,
+  body.ob-login-page .ob-login-card :is(input, select)[class],
+  body.ob-login-page .ob-login-card input[type] {
+    font-size: 16px;
+  }
+
+  body.ob-login-page .ob-login-card input[type],
+  body.ob-login-page .ob-login-card button[type="submit"] {
+    height: 44px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+
+  input[type="radio"]:checked::after {
+    top: 6px;
+    left: 6px;
+    width: 8px;
+    height: 8px;
+  }
+
+  .cbi-dropdown[open] > ul.dropdown > li {
+    min-height: 40px;
+  }
+
+  .cbi-dynlist > .item {
+    padding: 10px 46px 10px 10px;
+  }
+
+  .cbi-dynlist > .item::after {
+    width: 40px;
+  }
+
+  #indicators > [data-indicator] {
+    height: 32px;
+    font-size: var(--ob-text-xs);
+  }
+
+  .td.cbi-section-actions > * {
+    gap: 8px;
+  }
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Forced colours (Windows High Contrast) ────────────────────────────── */
+
+@media (forced-colors: active) {
+  /* Box-shadow focus rings are dropped in this mode */
+  :focus-visible,
+  .cbi-dropdown:focus {
+    outline: 2px solid Highlight !important;
+    outline-offset: 1px;
+  }
+
+  /* Masked icons are painted with background-color, which is forced to Canvas */
+  #ob-nav-search::before,
+  .cbi-value-description:not(:empty)::before,
+  .control-group > .cbi-input-password + :is(.btn, .cbi-button)::before,
+  .cbi-select::before,
+  .cbi-dropdown > .open::before,
+  .spinning::before {
+    forced-color-adjust: none;
+    background-color: CanvasText !important;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+
+  input[type="checkbox"]::after,
+  input[type="radio"]::after {
+    content: none !important;
+  }
+
+  .cbi-progressbar > div,
+  .ob-nav-link[aria-current="page"]::before,
+  .network-status-table .ifacebox-head.active::before {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
+  .tabs > li.active,
+  .cbi-tabmenu > .cbi-tab {
+    border-bottom-color: Highlight;
+  }
+}

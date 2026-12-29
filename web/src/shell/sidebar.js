@@ -7,6 +7,8 @@
  *   `#ob-sidebar-backdrop` click, link navigation, and `Escape` dismissal.
  */
 
+import { setMenuButtonExpanded, topBarButton } from './a11y.js';
+
 export const SIDEBAR_STORAGE_KEY = 'ob-sidebar-collapsed';
 export const DESKTOP_MEDIA_QUERY = '(min-width: 960px)';
 
@@ -50,6 +52,7 @@ export function createSidebarManager() {
     const topBar = document.getElementById('ob-topbar');
     const sidebar = document.getElementById('ob-sidebar');
     const backdrop = document.getElementById('ob-sidebar-backdrop');
+    const main = document.getElementById('ob-main');
 
     if (!hasSidebar || body.classList.contains('ob-login-page')) {
       body.classList.remove('ob-drawer-open');
@@ -59,8 +62,12 @@ export function createSidebarManager() {
       return;
     }
 
+    if (isDesktop()) mobileDrawerOpen = false;
+    // Content under the scrim must not be reachable while the drawer is open
+    if (main) main.inert = mobileDrawerOpen;
+    setMenuButtonExpanded(topBar, isSidebarOpen());
+
     if (isDesktop()) {
-      mobileDrawerOpen = false;
       body.classList.remove('ob-drawer-open');
       body.classList.toggle('ob-sidebar-collapsed', desktopCollapsed);
       if (sidebar) {
@@ -92,6 +99,9 @@ export function createSidebarManager() {
 
   function setSidebarOpen(open) {
     const wantOpen = Boolean(open);
+    // Closing makes the sidebar inert, which would drop focus to <body>
+    const returnFocus =
+      !wantOpen && document.getElementById('ob-sidebar')?.contains(document.activeElement);
     if (isDesktop()) {
       desktopCollapsed = !wantOpen;
       writeBoolStorage(SIDEBAR_STORAGE_KEY, desktopCollapsed);
@@ -99,6 +109,9 @@ export function createSidebarManager() {
       mobileDrawerOpen = wantOpen;
     }
     syncBodyClasses();
+    if (returnFocus) {
+      topBarButton(document.getElementById('ob-topbar'), '.menu-button obc-icon-button')?.focus();
+    }
     return wantOpen;
   }
 
