@@ -31,6 +31,8 @@ jobs:
         run: |
           version="$(sed -n 's/^PKG_VERSION:=//p' Makefile)"
           test "$version" = "$(node -p 'require("./web/package.json").version')"
+          test "$(grep -c "/v$version/luci-theme-openbridge[-_]$version-r" README.md)" = 2
+          grep -qx "## $version" CHANGELOG.md
           if [ "$GITHUB_REF_TYPE" = tag ]; then test "v$version" = "$GITHUB_REF_NAME"; fi
 
   package:

@@ -1,0 +1,19 @@
+name: Router icon
+description: Your router shows the generic icon, or the wrong one
+labels: [enhancement]
+body:
+  - type: input
+    id: board
+    attributes:
+      label: Board name
+      description: Shown as board_name by `ubus call system board`.
+      placeholder: glinet,gl-mt6000
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: What does it look like?
+      description: Number of antennas, overall shape, or a link to a product photo.
+    validations:
+      required: true

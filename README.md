@@ -1,6 +1,16 @@
+<div align="center">
+
+<img src="docs/icon.svg" width="64" height="64" alt="">
+
 # luci-theme-openbridge
 
-An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the OpenWrt web interface. Works with OpenWrt 24.10 and 25.12.
+An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the OpenWrt web interface.
+
+[![Release](https://img.shields.io/github/v/release/Solidsilver/luci-theme-openbridge)](https://github.com/Solidsilver/luci-theme-openbridge/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/Solidsilver/luci-theme-openbridge/build.yml?branch=main&label=build)](https://github.com/Solidsilver/luci-theme-openbridge/actions/workflows/build.yml) ![OpenWrt 24.10 and 25.12](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.12-blue) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+
+[Install](#install) · [Troubleshooting](#troubleshooting) · [Development](#development) · [AI use](#ai-use) · [Changelog](CHANGELOG.md)
+
+</div>
 
 - Four palettes, Bright, Day, Dusk and Night, or automatic to match your device
 - Sidebar menu with a filter, and a phone layout
@@ -15,33 +25,52 @@ An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the Op
 
 ## Install
 
-1. In LuCI, apply or revert any unsaved changes. Installing a package can save them.
-2. Download the package for your OpenWrt version from [Releases](../../releases) and copy it to the router. The same file works on every model.
+First, apply or revert any unsaved changes in LuCI, because installing a package can save them. Then follow the steps for your OpenWrt version. The same package works on every model.
 
-   ```sh
-   scp -O luci-theme-openbridge* root@192.168.1.1:/tmp/
-   ```
-3. Install it over SSH:
+<details open>
+<summary><strong>OpenWrt 25.12</strong></summary>
 
-   ```sh
-   # OpenWrt 25.12
-   apk add --allow-untrusted /tmp/luci-theme-openbridge-*.apk
+On the router, over SSH:
 
-   # OpenWrt 24.10
-   opkg install /tmp/luci-theme-openbridge_*.ipk
-   ```
-4. Choose **OpenBridge** under **System → System → Language and Style → Design**.
+```sh
+cd /tmp
+wget -O openbridge.apk https://github.com/Solidsilver/luci-theme-openbridge/releases/download/v0.3.0/luci-theme-openbridge-0.3.0-r1.apk
+apk add --allow-untrusted ./openbridge.apk
+```
 
-The packages aren't signed, which is why `apk` needs `--allow-untrusted`. Each release includes SHA-256 checksums.
+`--allow-untrusted` is needed because the package isn't signed.
 
-To upgrade, install the newer package the same way. To remove the theme, run `apk del luci-theme-openbridge` or `opkg remove luci-theme-openbridge`.
+</details>
 
-If LuCI ever fails to load, switch back to the default theme over SSH:
+<details>
+<summary><strong>OpenWrt 24.10</strong></summary>
+
+On your computer, since `wget` on 24.10 may not be able to download from GitHub:
+
+```sh
+curl -Lo openbridge.ipk https://github.com/Solidsilver/luci-theme-openbridge/releases/download/v0.3.0/luci-theme-openbridge_0.3.0-r1_all.ipk
+scp -O openbridge.ipk root@192.168.1.1:/tmp/
+ssh root@192.168.1.1 opkg install /tmp/openbridge.ipk
+```
+
+</details>
+
+Then choose **OpenBridge** under **System → System → Language and Style → Design**.
+
+SHA-256 checksums are attached to each [release](https://github.com/Solidsilver/luci-theme-openbridge/releases). To upgrade, install the newer package the same way. To remove the theme, run `apk del luci-theme-openbridge` or `opkg remove luci-theme-openbridge`.
+
+## Troubleshooting
+
+**A page looks wrong after an upgrade.** Reload it with Ctrl+Shift+R (Cmd+Shift+R on a Mac).
+
+**LuCI doesn't load.** Switch back to the default theme over SSH:
 
 ```sh
 uci set luci.main.mediaurlbase='/luci-static/bootstrap'
 uci commit luci
 ```
+
+If a page works in Bootstrap but not in OpenBridge, please [report it](https://github.com/Solidsilver/luci-theme-openbridge/issues/new/choose).
 
 ## Development
 
@@ -63,7 +92,7 @@ To try a build on a router, or to build the packages (needs Docker or Podman):
 
 To add an icon match for your router, add its board name to a rule in [`device-icon.ut`](ucode/template/themes/openbridge/device-icon.ut). `ubus call system board` shows the name.
 
-To release, set the new version in `Makefile` and `web/package.json`, run `npm run build`, commit, and push a matching tag such as `v0.3.0`. CI then drafts the release.
+To release, add it to `CHANGELOG.md`, set the new version in `Makefile`, `web/package.json` and the install commands above, run `npm run build`, commit, and push a matching tag such as `v0.3.0`. CI then drafts the release.
 
 ## AI use
 

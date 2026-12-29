@@ -1,0 +1,37 @@
+name: Bug report
+description: Something looks wrong or doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Name the LuCI page and what you expected. Screenshots help, but hide passwords, public IP addresses and MAC addresses.
+    validations:
+      required: true
+  - type: dropdown
+    id: bootstrap
+    attributes:
+      label: Does the page work in the Bootstrap theme?
+      options: ['Yes', 'No', "I haven't tried"]
+    validations:
+      required: true
+  - type: input
+    id: openwrt
+    attributes:
+      label: OpenWrt version and router model
+      placeholder: 25.12.7, GL.iNet GL-MT6000
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme version
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox on Android
