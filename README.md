@@ -1,8 +1,11 @@
 # luci-theme-openbridge
 
-A dense, readable **OpenBridge Design System** theme for **LuCI**, the OpenWrt web interface. It has four palettes from bright daylight to night, a filterable sidebar, a phone layout, and an icon that matches your router. Everything is served from the router, with no outside requests.
+An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the OpenWrt web interface. Works with OpenWrt 24.10 and 25.12.
 
-For OpenWrt 24.10 and 25.12.
+- Four palettes, Bright, Day, Dusk and Night, or automatic to match your device
+- Sidebar menu with a filter, and a phone layout
+- An icon that matches your router
+- No outside requests: fonts, icons and scripts are all served by the router
 
 ![Status overview in the Day palette](docs/screenshots/overview-day.png)
 
@@ -10,155 +13,57 @@ For OpenWrt 24.10 and 25.12.
 |---|---|
 | ![Network interfaces in the Dusk palette](docs/screenshots/interfaces-dusk.png) | ![Login page in the Night palette](docs/screenshots/login-night.png) |
 
-<sub>Screenshots use the development preview and its sample data.</sub>
-
 ## Install
 
-Download the package for your OpenWrt version from [Releases](../../releases). One file works on every router.
+1. In LuCI, apply or revert any unsaved changes. Installing a package can save them.
+2. Download the package for your OpenWrt version from [Releases](../../releases) and copy it to the router. The same file works on every model.
 
-| Router runs | Package | Install on the router |
-|---|---|---|
-| OpenWrt 25.12 | `.apk` | `apk add --allow-untrusted /tmp/luci-theme-openbridge-*.apk` |
-| OpenWrt 24.10 | `.ipk` | `opkg install /tmp/luci-theme-openbridge_*.ipk` |
+   ```sh
+   scp -O luci-theme-openbridge* root@192.168.1.1:/tmp/
+   ```
+3. Install it over SSH:
 
-1. In LuCI, apply or revert any unsaved changes first. Installing a package can save pending changes.
-2. Copy the package over: `scp -O <file> root@192.168.1.1:/tmp/` (`-O` because Dropbear has no SFTP server).
-3. Run the install command above over SSH.
+   ```sh
+   # OpenWrt 25.12
+   apk add --allow-untrusted /tmp/luci-theme-openbridge-*.apk
+
+   # OpenWrt 24.10
+   opkg install /tmp/luci-theme-openbridge_*.ipk
+   ```
 4. Choose **OpenBridge** under **System → System → Language and Style → Design**.
 
-`--allow-untrusted` is needed because the package isn't signed. Each release lists SHA-256 checksums.
+The packages aren't signed, which is why `apk` needs `--allow-untrusted`. Each release includes SHA-256 checksums.
 
-To upgrade, install the newer package the same way. To remove the theme, run `apk del luci-theme-openbridge` or `opkg remove luci-theme-openbridge`; LuCI goes back to Bootstrap.
+To upgrade, install the newer package the same way. To remove the theme, run `apk del luci-theme-openbridge` or `opkg remove luci-theme-openbridge`.
 
-If the interface ever fails to load, switch back over SSH:
+If LuCI ever fails to load, switch back to the default theme over SSH:
 
 ```sh
 uci set luci.main.mediaurlbase='/luci-static/bootstrap'
 uci commit luci
 ```
-
-## How it works
-
-`luci-theme-openbridge` uses a hybrid architecture that pairs authentic OpenBridge shell components with crisp, low-overhead CSS styling across every LuCI view and third-party `luci-app-*` package:
-
-- **OpenBridge Shell (`openbridge-shell.js`)**: Tree-shaken `@oicl/openbridge-webcomponents` (`<obc-top-bar>`, `<obc-brilliance-menu>`, `<obc-toggle-switch>`, `<obc-icon-button>`, and OpenBridge maritime/network icons) bundled into a single offline-ready ES module.
-- **Four Maritime Palettes + Auto OS Sync (`cascade.css`)**: Built directly on OpenBridge's official CSS token system (`openbridge.css`), supporting **Bright**, **Day**, **Dusk**, and **Night** palettes, defaulting to **Auto (Match OS)** (`prefers-color-scheme: dark` → `dusk`, light → `day`) with a synchronous anti-FOUC boot script in `<head>` and `localStorage` persistence (`obc-theme-pref`).
-- **LuCI Navigation & Tabs (`menu-openbridge.js`)**: Native LuCI `'require baseclass'` module loaded via `L.require('menu-openbridge')` that renders LuCI's dispatcher menu tree into a collapsible 248 px desktop sidebar / mobile slide-over drawer with live filter search (`#ob-nav-filter`), child tab bars (`#tabmenu`), active page breadcrumbs, and top-bar `#indicators`.
-- **Hardware-Matched Icon (`device-icon.ut`)**: The top bar and login page show a line icon resembling the router, chosen by its OpenWrt board name, with a generic router as the default. Adding a device usually takes one line.
-- **Self-Contained & Offline-Ready**: Zero external CDN requests—all styles, icons, web components, and `Noto Sans` typography are served directly from `/www/luci-static/openbridge/`.
-
-### Repository layout
-
-```text
-.
-├── Makefile                             # OpenWrt LuCI theme package Makefile
-├── root/etc/uci-defaults/
-│   └── 30_luci-theme-openbridge         # Registers luci.themes.OpenBridge on install
-├── ucode/template/themes/openbridge/    # LuCI ucode templates (edit directly)
-│   ├── header.ut
-│   ├── footer.ut
-│   ├── sysauth.ut                       # Login page
-│   └── device-icon.ut                   # Router icon, matched to the hardware
-├── htdocs/                              # GENERATED by `npm run build`; do not edit
-│   ├── luci-static/openbridge/          # cascade.css, openbridge-shell.js, fonts
-│   └── luci-static/resources/           # menu-openbridge.js
-└── web/                                 # Frontend source and tooling (not packaged)
-    ├── package.json, vite.config.js, prune-css.js
-    ├── src/
-    │   ├── shell/                       # Web components, palette, sidebar, menu
-    │   ├── styles/                      # index, tokens, layout, cbi, login, a11y CSS
-    │   └── fonts/                       # Noto Sans WOFF2 subsets
-    ├── preview/                         # Local preview harness (mock LuCI)
-    └── scripts/                     # deploy-router, build-package, build-fonts
-```
-
-The frontend lives in `web/` rather than a top-level `src/` because LuCI's `luci.mk` treats `src/` as native code to compile and install.
 
 ## Development
 
-### Preview without a router
-
-You can develop and test every palette, responsive drawer state, modal, and LuCI view locally without a router:
-
-```bash
-cd web
-npm ci
-npm run dev
-```
-
-Open `http://localhost:5173/preview/` in your browser. The preview harness mounts the real `web/src/styles/index.css`, `web/src/shell/openbridge-shell.js`, and `web/src/shell/menu-openbridge.js` against a lightweight mock LuCI `L` runtime with interactive Status Overview, Network Interfaces, Firewall, System settings, UCI Changes modal, and Login (`sysauth.ut`) views.
-
-### Production build
-
-Build the self-contained OpenWrt static assets into `htdocs/`:
-
-```bash
-cd web
-npm run build
-```
-
-This produces:
-- `htdocs/luci-static/openbridge/cascade.css` (plus bundled `NotoSans` font asset)
-- `htdocs/luci-static/openbridge/openbridge-shell.js`
-- `htdocs/luci-static/resources/menu-openbridge.js`
-
-### Deploying over SSH
-
-`web/scripts/deploy-router.sh` deploys the built theme directly over a single SSH connection using POSIX `tar` (compatible with OpenWrt's BusyBox `ash` and Dropbear SSH without requiring `sftp-server` or GNU flags).
-
-```bash
-# Build and deploy (registers OpenBridge in System -> System -> Language and Style)
-./web/scripts/deploy-router.sh root@192.168.1.1 --build
-
-# Build, deploy, and immediately activate OpenBridge as the active LuCI theme
-./web/scripts/deploy-router.sh root@192.168.1.1 --build --activate
-
-# Custom SSH port or key
-./web/scripts/deploy-router.sh root@192.168.1.1 -p 2222 -i ~/.ssh/id_ed25519 --activate
-```
-
-Files installed on the router:
-- `/usr/share/ucode/luci/template/themes/openbridge/{header,footer,sysauth,device-icon}.ut`
-- `/www/luci-static/openbridge/*`
-- `/www/luci-static/resources/menu-openbridge.js`
-
-UCI registration performed automatically:
-- `luci.themes.OpenBridge='/luci-static/openbridge'`
-- `luci.main.mediaurlbase='/luci-static/openbridge'` (only when `--activate` is passed)
-- Clears `/tmp/luci-indexcache*` and `/tmp/luci-modulecache/`
-
-### Removing an SSH deployment
-
-To remove the theme cleanly via SSH (automatically reverts to Bootstrap if OpenBridge is active):
-
-```bash
-./web/scripts/deploy-router.sh root@192.168.1.1 --uninstall
-```
-
-Or manually on the router over SSH:
+The styles and scripts are in `web/src/`, and the page templates are in `ucode/`. `htdocs/` is generated, so don't edit it by hand.
 
 ```sh
-uci set luci.main.mediaurlbase='/luci-static/bootstrap'
-uci commit luci
-rm -f /tmp/luci-indexcache* && rm -rf /tmp/luci-modulecache/
+cd web
+npm ci
+npm run dev      # preview at http://localhost:5173/preview/, no router needed
+npm run build    # regenerate htdocs/
 ```
 
-### Packaging with the OpenWrt SDK
+To try a build on a router, or to build the packages (needs Docker or Podman):
 
-`web/scripts/build-package.sh` builds installable packages with the official OpenWrt SDK in Docker and writes them to `dist/`. The package is architecture-independent, so one file works on every router of that release series:
-
-```bash
-(cd web && npm ci && npm run build)
-./web/scripts/build-package.sh            # both formats
-./web/scripts/build-package.sh 25.12.7    # just one release
+```sh
+./web/scripts/deploy-router.sh root@192.168.1.1 --build --activate
+./web/scripts/build-package.sh    # writes to dist/
 ```
 
-To build in your own SDK or buildroot instead, copy `Makefile`, `htdocs/`, `root/` and `ucode/` to `feeds/luci/themes/luci-theme-openbridge/`. 
-### Releasing
+To add an icon match for your router, add its board name to a rule in [`device-icon.ut`](ucode/template/themes/openbridge/device-icon.ut). `ubus call system board` shows the name.
 
-1. Bump `PKG_VERSION` in the `Makefile`, which also makes browsers fetch the new CSS and JS, and `version` in `web/package.json`.
-2. Run `npm run build` in `web/` and commit the result.
-3. Push a matching tag, such as `v0.3.0`. CI builds both packages and attaches them, with checksums, to a draft GitHub release for you to review and publish.
+To release, set the new version in `Makefile` and `web/package.json`, run `npm run build`, commit, and push a matching tag such as `v0.3.0`. CI then drafts the release.
 
 ## AI use
 
@@ -170,8 +75,6 @@ The packages are tested in OpenWrt 24.10 and 25.12 containers, and the theme is 
 
 ## License
 
-The theme as distributed is **AGPL-3.0-only** ([LICENSE](LICENSE)), because it bundles OpenBridge Web Components 2.1.1. The theme's own source code is also available under **Apache-2.0** ([LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)), and contributions are accepted under Apache-2.0.
+The packages are [AGPL-3.0-only](LICENSE), because they bundle OpenBridge Web Components 2.1.1. The theme's own source is also available under [Apache-2.0](LICENSES/Apache-2.0.txt), and contributions are accepted under Apache-2.0. The packages can switch to Apache-2.0 around 11 May 2027, when that OpenBridge version does.
 
-OpenBridge 2.1.1 becomes available under Apache-2.0 as well 180 days after its release (around 11 May 2027), after which the packages can switch to Apache-2.0. Upgrading to a newer OpenBridge release restarts that wait.
-
-See [NOTICE](NOTICE) for third-party credits. This is an independent project, not affiliated with or endorsed by OpenWrt or OpenBridge. OpenWrt is a trademark owned by Software Freedom Conservancy ([openwrt.org](https://openwrt.org)).
+See [NOTICE](NOTICE) for third-party credits. This project is not affiliated with or endorsed by OpenWrt or OpenBridge. OpenWrt is a trademark owned by Software Freedom Conservancy ([openwrt.org](https://openwrt.org)).
