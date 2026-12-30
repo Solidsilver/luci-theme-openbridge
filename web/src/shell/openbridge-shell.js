@@ -16,6 +16,7 @@ import { createPaletteManager } from './palette.js';
 import { createSidebarManager } from './sidebar.js';
 import { watchValidationState } from './a11y.js';
 import { watchLuciIcons } from './icons.js';
+import { watchResourceBars } from './status.js';
 
 const paletteManager = createPaletteManager();
 const sidebarManager = createSidebarManager();
@@ -120,6 +121,7 @@ function updatePageMeta({ appTitle, pageName, pageTitles } = {}) {
 
 let validationObserver = null;
 let iconObserver = null;
+let barObserver = null;
 
 function syncUI() {
   paletteManager.bindDom();
@@ -129,6 +131,9 @@ function syncUI() {
   }
   if (!iconObserver) {
     iconObserver = watchLuciIcons(document.body);
+  }
+  if (!barObserver) {
+    barObserver = watchResourceBars(document.body);
   }
   applyPageName();
 }

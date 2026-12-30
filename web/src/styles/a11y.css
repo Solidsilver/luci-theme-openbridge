@@ -125,6 +125,8 @@
   }
 
   /* Masked icons are painted with background-color, which is forced to Canvas */
+  .alert-message::before,
+  .cbi-progressbar::after,
   #ob-nav-search::before,
   .cbi-value-description:not(:empty)::before,
   .control-group > .cbi-input-password + :is(.btn, .cbi-button)::before,

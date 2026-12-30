@@ -15,6 +15,7 @@ An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the Op
 - Four palettes, Bright, Day, Dusk and Night, or automatic to match your device
 - Sidebar menu with a filter that collapses to icons, and a phone layout
 - An icon that matches your router
+- Realtime graphs and warnings styled to match OpenBridge
 - No outside requests: fonts, icons and scripts are all served by the router
 
 ![Status overview in the Day palette](docs/screenshots/overview-day.png)

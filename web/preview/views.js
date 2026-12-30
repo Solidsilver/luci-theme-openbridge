@@ -138,8 +138,8 @@ function renderStatusOverview(ctx) {
 
   // Storage section
   const storageRows = [
-    ['Disk Space (/overlay eMMC)', '1.14 GiB / 7.28 GiB (16%)', 15.7],
-    ['Temporary Space (/tmp)', '14.20 MiB / 497.10 MiB (3%)', 2.9],
+    ['Disk space', '1.14 GiB / 7.28 GiB (16%)', 15.7],
+    ['Temp space', '14.20 MiB / 497.10 MiB (3%)', 2.9],
   ];
 
   frag.appendChild(el('div', { class: 'cbi-section' }, [
@@ -660,6 +660,10 @@ function renderSystemSettings(ctx) {
     'Upstream NTP server 2.openwrt.pool.ntp.org timed out — falling back to backup peers.',
   ]));
 
+  frag.appendChild(el('div', { class: 'alert-message' }, [
+    'A message without a class, as some apps send.',
+  ]));
+
   // Interactive .cbi-tabmenu
   const tabs = [
     { id: 'general', label: 'General Settings' },
@@ -1108,6 +1112,43 @@ export function buildInterfaceModalBody(iface, ctx) {
 /* ============================================================================
  * ROUTER DISPATCH
  * ========================================================================== */
+/* Same markup as LuCI's status/load.js, status/bandwidth.js and their SVG files */
+function renderRealtime() {
+  const graph = (colors, rows) => {
+    const lines = colors.map(([color], n) => {
+      let points = '0,300';
+      for (let i = 0; i <= 120; i++) {
+        const y = 215 - n * 28 - (70 - n * 22) * Math.abs(Math.sin(i / 9 + n) * Math.sin(i / 23));
+        points += ` ${i * 10},${y.toFixed(1)}`;
+      }
+      return `<polyline points="${points} 1200,300" style="fill:${color};fill-opacity:0.4;stroke:${color};stroke-width:1" />`;
+    });
+    const grid = [25, 50, 75].map((y) => `<line x1="0" y1="${y}%" x2="100%" y2="${y}%" style="stroke:black;stroke-width:0.1" />
+      <text x="20" y="${y - 1}%" style="fill:#eee; font-size:9pt; font-family:sans-serif; text-shadow:1px 1px 1px #000">${(100 - y) / 50}</text>`);
+    const table = rows.map(([name, id, cur, avg, peak], n) => `<tr class="tr">
+      <td class="td right top"><strong style="border-bottom:2px solid ${colors[n][1]}">${name}</strong></td><td class="td" id="${id}_cur">${cur}</td>
+      <td class="td right top"><strong>Average:</strong></td><td class="td" id="${id}_avg">${avg}</td>
+      <td class="td right top"><strong>Peak:</strong></td><td class="td" id="${id}_peak">${peak}</td></tr>`);
+    const box = document.createElement('div');
+    box.innerHTML = `<div style="width:100%;height:300px;border:1px solid #000;background:#fff"><svg width="100%" height="100%" version="1.1">${lines.join('')}${grid.join('')}</svg></div>
+      <div class="right"><small>(3 minute window, 3 second interval)</small></div>
+      <table class="table" style="width:100%;table-layout:fixed">${table.join('')}</table>`;
+    return box;
+  };
+  const frag = document.createDocumentFragment();
+  frag.appendChild(el('h2', {}, ['Realtime Graphs']));
+  frag.appendChild(graph([['#ff0000', '#f00'], ['#ff6600', '#f60'], ['#ffaa00', '#fa0']], [
+    ['1 Minute Load:', 'lb_load01', '0.18', '0.21', '0.64'],
+    ['5 Minute Load:', 'lb_load05', '0.24', '0.22', '0.41'],
+    ['15 Minute Load:', 'lb_load15', '0.21', '0.20', '0.28'],
+  ]));
+  frag.appendChild(graph([['blue', 'blue'], ['green', 'green']], [
+    ['Inbound:', 'rx_bw', '42.18 Mbit/s<br>(5.27 MB/s)', '18.02 Mbit/s<br>(2.25 MB/s)', '61.44 Mbit/s<br>(7.68 MB/s)'],
+    ['Outbound:', 'tx_bw', '3.91 Mbit/s<br>(500.48 KB/s)', '2.75 Mbit/s<br>(352.00 KB/s)', '9.02 Mbit/s<br>(1.13 MB/s)'],
+  ]));
+  return frag;
+}
+
 export function renderRouteView(path, title, ctx) {
   if (path === 'admin/status/overview' || path === 'admin/status' || path === '') {
     return renderStatusOverview(ctx);
@@ -1118,6 +1159,9 @@ export function renderRouteView(path, title, ctx) {
   if (path.startsWith('admin/network/firewall')) {
     const sub = path.split('/')[3] || 'zones';
     return renderNetworkFirewall(ctx, sub);
+  }
+  if (path === 'admin/status/realtime') {
+    return renderRealtime();
   }
   if (path === 'admin/system/system') {
     return renderSystemSettings(ctx);

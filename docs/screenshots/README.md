@@ -14,6 +14,10 @@ Collapsed sidebar, Day:
 
 ![Sidebar collapsed to icons with the Network section open](sidebar-collapsed-day.png)
 
+Realtime graphs, Day:
+
+![Load and bandwidth graphs](realtime-day.png)
+
 Firewall, Bright:
 
 ![Firewall zones and rules](firewall-bright.png)

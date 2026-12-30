@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Realtime graphs use calm instrument colours in every palette, with larger current values
+- Notices have an icon for their severity, and messages without one are neutral
+- Storage and connection bars change colour from 80 % and again from 95 %
+
 ## 0.3.0
 
 First public release.
