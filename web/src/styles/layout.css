@@ -5,7 +5,7 @@
  * - Base document scaffolding & custom scrollbars
  * - Fixed 48px OpenBridge top bar (#ob-topbar) & #indicators status chips
  * - Floating brilliance / palette popover (#ob-brilliance-popover)
- * - Collapsible 248px desktop left rail (#ob-sidebar) + mobile drawer (<960px)
+ * - 248px desktop sidebar (#ob-sidebar), collapsible to icons + mobile drawer (<960px)
  * - Sidebar search filter (#ob-nav-search / #ob-nav-filter) & navigation tree (#topmenu)
  * - Scrollable workspace (#ob-main / #maincontent) & footer (#ob-footer / #modemenu)
  * - Standard LuCI utility classes
@@ -290,7 +290,8 @@ header [data-indicator="uci-changes"][data-style="active"]:hover::before {
   background-color: var(--ob-bg-section);
   border-right: 1px solid var(--ob-border-subtle);
   transform: translateX(0);
-  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1),
+    width 0.18s cubic-bezier(0.2, 0, 0, 1);
   overflow: hidden;
 }
 
@@ -649,11 +650,127 @@ header [data-indicator="uci-changes"][data-style="active"]:hover::before {
 
 @media screen and (min-width: 960px) {
   body.ob-sidebar-collapsed #ob-sidebar {
-    transform: translateX(calc(-1 * var(--ob-sidebar-width)));
+    width: var(--ob-rail-width);
+    /* A transform would make the flyouts' fixed position relative to the rail */
+    transform: none;
   }
 
   body.ob-sidebar-collapsed #ob-main {
-    margin-left: 0;
+    margin-left: var(--ob-rail-width);
+  }
+
+  /* The field stays in the tab order; only its icon shows */
+  body.ob-sidebar-collapsed #ob-nav-search {
+    padding-inline: 8px;
+    cursor: pointer;
+  }
+
+  body.ob-sidebar-collapsed #ob-nav-search::before {
+    left: 50%;
+    margin-left: -7px;
+  }
+
+  body.ob-sidebar-collapsed #ob-nav-filter {
+    padding: 0;
+    cursor: pointer;
+    color: transparent;
+  }
+
+  body.ob-sidebar-collapsed #ob-nav-filter::placeholder {
+    color: transparent;
+  }
+
+  body.ob-sidebar-collapsed #topmenu {
+    scrollbar-width: none;
+  }
+
+  body.ob-sidebar-collapsed :is(.ob-nav-group-toggle, .ob-nav-leaf-link) {
+    justify-content: center;
+    gap: 0;
+    height: 36px;
+    padding: 0;
+  }
+
+  body.ob-sidebar-collapsed .ob-nav-chevron {
+    display: none;
+  }
+
+  /* Clipped rather than removed, so the buttons keep their names */
+  body.ob-sidebar-collapsed :is(.ob-nav-group-toggle, .ob-nav-leaf-link) > .ob-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+
+  body.ob-sidebar-collapsed .ob-nav-group:is(.is-active, .is-flyout) > .ob-nav-group-toggle {
+    position: relative;
+    background-color: var(--flat-activated-background-color);
+  }
+
+  body.ob-sidebar-collapsed .ob-nav-group.is-active > .ob-nav-group-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 6px auto 6px 0;
+    width: 3px;
+    border-radius: 2px;
+    background-color: var(--ob-text-accent);
+  }
+
+  body.ob-sidebar-collapsed #topmenu .ob-nav-group > .ob-nav-sublist {
+    display: none;
+  }
+
+  body.ob-sidebar-collapsed #topmenu .ob-nav-group.is-flyout > .ob-nav-sublist {
+    display: block;
+    position: fixed;
+    left: calc(var(--ob-rail-width) + 4px);
+    z-index: 460;
+    width: 220px;
+    max-height: calc(100vh - var(--ob-topbar-height) - 16px);
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--ob-border-default);
+    border-radius: var(--ob-radius-md);
+    background-color: var(--ob-bg-surface);
+    box-shadow: var(--ob-shadow-floating);
+  }
+
+  body.ob-sidebar-collapsed .ob-nav-group.is-flyout > .ob-nav-sublist::before {
+    content: attr(aria-label);
+    display: block;
+    padding: 4px 10px 6px;
+    color: var(--ob-text-primary);
+    font-size: var(--ob-text-base);
+    font-weight: var(--ob-font-weight-semibold);
+  }
+
+  body.ob-sidebar-collapsed .ob-nav-sublist .ob-nav-link {
+    padding-inline: 10px;
+    border-radius: var(--ob-radius-sm);
+  }
+
+  body.ob-sidebar-collapsed .ob-nav-sublist .ob-nav-link[aria-current="page"]::before {
+    left: 0;
+  }
+
+  /* Name beside the icon on hover or keyboard focus */
+  body.ob-sidebar-collapsed .ob-nav-group:not(.is-flyout) > [data-rail-label]:is(:hover, :focus-visible)::after {
+    content: attr(data-rail-label);
+    position: fixed;
+    left: calc(var(--ob-rail-width) + 4px);
+    z-index: 460;
+    padding: 5px 10px;
+    border: 1px solid var(--ob-border-default);
+    border-radius: var(--ob-radius-sm);
+    background-color: var(--ob-bg-surface);
+    box-shadow: var(--ob-shadow-raised);
+    color: var(--ob-text-primary);
+    font-weight: var(--ob-font-weight-semibold);
+    white-space: nowrap;
+    pointer-events: none;
   }
 }
 

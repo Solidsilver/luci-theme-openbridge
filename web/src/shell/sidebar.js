@@ -1,8 +1,10 @@
 /**
  * OpenBridge sidebar & mobile drawer manager for LuCI.
  *
- * - Desktop (>= 960px): pinned left sidebar (`#ob-sidebar`) that collapses/expands
- *   via `body.ob-sidebar-collapsed`, persisted in `localStorage['ob-sidebar-collapsed']`.
+ * - Desktop (>= 960px): pinned left sidebar (`#ob-sidebar`) that collapses to an
+ *   icon rail via `body.ob-sidebar-collapsed`, persisted in
+ *   `localStorage['ob-sidebar-collapsed']`. Rail icons open their section as a
+ *   flyout; menu-openbridge.js handles those and listens for `ob-sidebar-change`.
  * - Mobile (< 960px): slide-over drawer via `body.ob-drawer-open`, with
  *   `#ob-sidebar-backdrop` click, link navigation, and `Escape` dismissal.
  */
@@ -71,9 +73,8 @@ export function createSidebarManager() {
       body.classList.remove('ob-drawer-open');
       body.classList.toggle('ob-sidebar-collapsed', desktopCollapsed);
       if (sidebar) {
-        sidebar.setAttribute('aria-hidden', desktopCollapsed ? 'true' : 'false');
-        // aria-hidden alone leaves the links focusable; inert removes them from tab order
-        sidebar.inert = desktopCollapsed;
+        sidebar.setAttribute('aria-hidden', 'false');
+        sidebar.inert = false;
       }
       if (backdrop) {
         backdrop.setAttribute('aria-hidden', 'true');
@@ -86,6 +87,7 @@ export function createSidebarManager() {
       body.classList.toggle('ob-drawer-open', mobileDrawerOpen);
       if (sidebar) {
         sidebar.setAttribute('aria-hidden', mobileDrawerOpen ? 'false' : 'true');
+        // aria-hidden alone leaves the links focusable; inert removes them from tab order
         sidebar.inert = !mobileDrawerOpen;
       }
       if (backdrop) {
@@ -95,13 +97,14 @@ export function createSidebarManager() {
         topBar.menuButtonActivated = mobileDrawerOpen;
       }
     }
+    document.dispatchEvent(new CustomEvent('ob-sidebar-change'));
   }
 
   function setSidebarOpen(open) {
     const wantOpen = Boolean(open);
-    // Closing makes the sidebar inert, which would drop focus to <body>
+    // Closing the drawer makes it inert, which would drop focus to <body>
     const returnFocus =
-      !wantOpen && document.getElementById('ob-sidebar')?.contains(document.activeElement);
+      !wantOpen && !isDesktop() && document.getElementById('ob-sidebar')?.contains(document.activeElement);
     if (isDesktop()) {
       desktopCollapsed = !wantOpen;
       writeBoolStorage(SIDEBAR_STORAGE_KEY, desktopCollapsed);
@@ -141,6 +144,19 @@ export function createSidebarManager() {
           setSidebarOpen(false);
         }
       });
+    }
+
+    const search = document.getElementById('ob-nav-search');
+    if (search && !boundElements.has(search)) {
+      boundElements.add(search);
+      // In the rail only the search icon shows; using it brings the filter back
+      const expand = () => {
+        if (!isDesktop() || !desktopCollapsed) return;
+        setSidebarOpen(true);
+        document.getElementById('ob-nav-filter')?.focus();
+      };
+      search.addEventListener('click', expand);
+      search.addEventListener('input', expand);
     }
 
     const sidebar = document.getElementById('ob-sidebar');

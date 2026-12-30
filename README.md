@@ -13,7 +13,7 @@ An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the Op
 </div>
 
 - Four palettes, Bright, Day, Dusk and Night, or automatic to match your device
-- Sidebar menu with a filter, and a phone layout
+- Sidebar menu with a filter that collapses to icons, and a phone layout
 - An icon that matches your router
 - No outside requests: fonts, icons and scripts are all served by the router
 
@@ -23,41 +23,51 @@ An [OpenBridge Design System](https://www.openbridge.no/) theme for LuCI, the Op
 |---|---|
 | ![Network interfaces in the Dusk palette](docs/screenshots/interfaces-dusk.png) | ![Login page in the Night palette](docs/screenshots/login-night.png) |
 
+[More screenshots](docs/screenshots/README.md), including phones and the collapsed sidebar
+
 ## Install
 
-First, apply or revert any unsaved changes in LuCI, because installing a package can save them. Then follow the steps for your OpenWrt version. The same package works on every model.
+First, apply or revert any unsaved changes in LuCI, because installing a package can save them. Then run the commands for your OpenWrt version on the router, over SSH. They add this project's signed package repository, so updates come through the package manager. The same package works on every model.
 
 <details open>
 <summary><strong>OpenWrt 25.12</strong></summary>
 
-On the router, over SSH:
-
 ```sh
-cd /tmp
-wget -O openbridge.apk https://github.com/Solidsilver/luci-theme-openbridge/releases/download/v0.3.0/luci-theme-openbridge-0.3.0-r1.apk
-apk add --allow-untrusted ./openbridge.apk
+wget -O /etc/apk/keys/openbridge.pem https://solidsilver.github.io/luci-theme-openbridge/openbridge.pem
+echo https://solidsilver.github.io/luci-theme-openbridge/apk/packages.adb > /etc/apk/repositories.d/openbridge.list
+printf '%s\n' /etc/apk/keys/openbridge.pem /etc/apk/repositories.d/openbridge.list >> /etc/sysupgrade.conf
+apk update
+apk add luci-theme-openbridge
 ```
 
-`--allow-untrusted` is needed because the package isn't signed.
+The `printf` line keeps the repository through firmware upgrades.
+
+To upgrade: `apk update && apk add --upgrade luci-theme-openbridge`
+
+To remove: `apk del luci-theme-openbridge`
 
 </details>
 
 <details>
 <summary><strong>OpenWrt 24.10</strong></summary>
 
-On your computer, since `wget` on 24.10 may not be able to download from GitHub:
-
 ```sh
-curl -Lo openbridge.ipk https://github.com/Solidsilver/luci-theme-openbridge/releases/download/v0.3.0/luci-theme-openbridge_0.3.0-r1_all.ipk
-scp -O openbridge.ipk root@192.168.1.1:/tmp/
-ssh root@192.168.1.1 opkg install /tmp/openbridge.ipk
+wget -O /tmp/openbridge.pub https://solidsilver.github.io/luci-theme-openbridge/openbridge.pub
+opkg-key add /tmp/openbridge.pub
+echo 'src/gz openbridge https://solidsilver.github.io/luci-theme-openbridge/ipk' >> /etc/opkg/customfeeds.conf
+opkg update
+opkg install luci-theme-openbridge
 ```
+
+To upgrade: `opkg update && opkg upgrade luci-theme-openbridge`
+
+To remove: `opkg remove luci-theme-openbridge`
 
 </details>
 
 Then choose **OpenBridge** under **System → System → Language and Style → Design**.
 
-SHA-256 checksums are attached to each [release](https://github.com/Solidsilver/luci-theme-openbridge/releases). To upgrade, install the newer package the same way. To remove the theme, run `apk del luci-theme-openbridge` or `opkg remove luci-theme-openbridge`.
+The package files and their SHA-256 checksums are also attached to each [release](https://github.com/Solidsilver/luci-theme-openbridge/releases).
 
 ## Troubleshooting
 
@@ -92,7 +102,7 @@ To try a build on a router, or to build the packages (needs Docker or Podman):
 
 To add an icon match for your router, add its board name to a rule in [`device-icon.ut`](ucode/template/themes/openbridge/device-icon.ut). `ubus call system board` shows the name.
 
-To release, add it to `CHANGELOG.md`, set the new version in `Makefile`, `web/package.json` and the install commands above, run `npm run build`, commit, and push a matching tag such as `v0.3.0`. CI then drafts the release.
+To release, add it to `CHANGELOG.md`, set the new version in `Makefile` and `web/package.json`, run `npm run build`, commit, and push a matching tag such as `v0.3.0`. CI then drafts the release, and publishing it updates the package repository.
 
 ## AI use
 

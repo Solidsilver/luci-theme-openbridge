@@ -426,16 +426,18 @@ function renderNetworkInterfaces(ctx) {
         ]),
       ]),
       el('div', { class: 'td', 'data-title': 'Status' }, [
-        el('strong', {}, ['Protocol: ']), iface.protocol, el('br'),
-        el('strong', {}, ['Uptime: ']), statusLabel, el('br'),
-        el('strong', {}, ['MAC: ']), el('code', {}, [iface.mac]), el('br'),
-        el('strong', {}, ['RX: ']), iface.rx, ' · ',
-        el('strong', {}, ['TX: ']), iface.tx, el('br'),
-        iface.ipv4 ? el('span', {}, [el('strong', {}, ['IPv4: ']), iface.ipv4, el('br')]) : null,
-        iface.ipv6 ? el('span', {}, [el('strong', {}, ['IPv6: ']), iface.ipv6, el('br')]) : null,
-        el('div', { style: { marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' } },
-          iface.ports.map((p) => el('span', { class: 'ifacebadge' }, [p]))
-        ),
+        el('div', {}, [
+          el('strong', {}, ['Protocol: ']), iface.protocol, el('br'),
+          el('strong', {}, ['Uptime: ']), statusLabel, el('br'),
+          el('strong', {}, ['MAC: ']), el('code', {}, [iface.mac]), el('br'),
+          el('strong', {}, ['RX: ']), iface.rx, ' · ',
+          el('strong', {}, ['TX: ']), iface.tx, el('br'),
+          iface.ipv4 ? el('span', {}, [el('strong', {}, ['IPv4: ']), iface.ipv4, el('br')]) : null,
+          iface.ipv6 ? el('span', {}, [el('strong', {}, ['IPv6: ']), iface.ipv6, el('br')]) : null,
+          el('div', { style: { marginTop: '4px', display: 'flex', flexWrap: 'wrap', gap: '4px' } },
+            iface.ports.map((p) => el('span', { class: 'ifacebadge' }, [p]))
+          ),
+        ]),
       ]),
       el('div', { class: 'td cbi-section-actions', 'data-title': 'Actions' }, [
         el('div', {}, [

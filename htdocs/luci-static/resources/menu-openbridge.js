@@ -120,12 +120,20 @@ function saveOpenGroups(openSet) {
 	}
 }
 
+/** The desktop sidebar is collapsed to icons (see sidebar.js). */
+function isRail() {
+	return document.body.classList.contains('ob-sidebar-collapsed') &&
+		window.matchMedia('(min-width: 960px)').matches;
+}
+
 return baseclass.extend({
 	__init__() {
 		this._openGroups = loadOpenGroups();
 		this._filterQuery = '';
 		this._indicatorObserver = null;
+		this._flyout = null;
 		this.wireIndicators();
+		this.wireRail();
 		ui.menu.load().then((tree) => this.render(tree));
 	},
 
@@ -262,6 +270,7 @@ return baseclass.extend({
 		const activeSection = dispatchpath[1] || '';
 		const activeItem = dispatchpath[2] || '';
 
+		this.closeFlyout();
 		nav.innerHTML = '';
 
 		if (children.length === 0) {
@@ -298,7 +307,10 @@ return baseclass.extend({
 					(isOpen ? ' is-open' : '') +
 					(isSectionActive ? ' is-active' : '');
 
-				const subList = E('ul', { 'class': 'ob-nav-sublist ob-nav-group-items' });
+				const subList = E('ul', {
+					'class': 'ob-nav-sublist ob-nav-group-items',
+					'aria-label': _(child.title)
+				});
 
 				subChildren.forEach((sub) => {
 					const isItemActive = isSectionActive && (activeItem === sub.name);
@@ -327,7 +339,8 @@ return baseclass.extend({
 				const toggleBtn = E('button', {
 					'type': 'button',
 					'class': 'ob-nav-group-toggle',
-					'aria-expanded': isOpen ? 'true' : 'false'
+					'aria-expanded': isOpen && !isRail() ? 'true' : 'false',
+					'data-rail-label': _(child.title)
 				}, [
 					E('span', { 'class': 'ob-nav-icon', 'aria-hidden': 'true' }, [ iconEl ]),
 					E('span', { 'class': 'ob-nav-label' }, [ _(child.title) ]),
@@ -345,6 +358,10 @@ return baseclass.extend({
 				]);
 
 				toggleBtn.addEventListener('click', () => {
+					if (isRail()) {
+						this.toggleFlyout(groupLi);
+						return;
+					}
 					const nowOpen = groupLi.classList.toggle('is-open');
 					toggleBtn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
 					if (nowOpen) {
@@ -360,6 +377,7 @@ return baseclass.extend({
 				const leafHref = L.url(url, child.name);
 				const leafAttrs = {
 					'class': 'ob-nav-link ob-nav-leaf-link',
+					'data-rail-label': _(child.title),
 					'href': leafHref
 				};
 				if (isSectionActive) {
@@ -429,6 +447,60 @@ return baseclass.extend({
 		if (ul) {
 			ul.style.display = ul.children.length > 1 ? '' : 'none';
 		}
+	},
+
+	/* Collapsed sidebar: a section opens beside its icon, one at a time */
+	wireRail() {
+		document.addEventListener('ob-sidebar-change', () => {
+			this.closeFlyout();
+			document.querySelectorAll('#topmenu .ob-nav-group:not(.ob-nav-leaf)').forEach((group) => {
+				group.querySelector('.ob-nav-group-toggle')
+					.setAttribute('aria-expanded', !isRail() && group.classList.contains('is-open') ? 'true' : 'false');
+			});
+		});
+
+		document.addEventListener('click', (event) => {
+			if (this._flyout && !this._flyout.contains(event.target)) this.closeFlyout();
+		});
+
+		document.addEventListener('focusin', (event) => {
+			if (this._flyout && !this._flyout.contains(event.target)) this.closeFlyout();
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && this._flyout) {
+				const toggle = this._flyout.querySelector('.ob-nav-group-toggle');
+				this.closeFlyout();
+				toggle.focus();
+			}
+		});
+
+		window.addEventListener('resize', () => this.closeFlyout());
+	},
+
+	closeFlyout() {
+		if (!this._flyout) return;
+		this._flyout.classList.remove('is-flyout');
+		this._flyout.querySelector('.ob-nav-group-toggle').setAttribute('aria-expanded', 'false');
+		this._flyout.querySelector('.ob-nav-sublist').style.top = '';
+		this._flyout = null;
+	},
+
+	toggleFlyout(group) {
+		const wasOpen = (this._flyout === group);
+		this.closeFlyout();
+		if (wasOpen) return;
+
+		const toggle = group.querySelector('.ob-nav-group-toggle');
+		const list = group.querySelector('.ob-nav-sublist');
+
+		group.classList.add('is-flyout');
+		toggle.setAttribute('aria-expanded', 'true');
+		this._flyout = group;
+
+		// Line up with the icon, but stay on screen
+		const lowest = window.innerHeight - list.offsetHeight - 8;
+		list.style.top = Math.max(56, Math.min(toggle.getBoundingClientRect().top - 4, lowest)) + 'px';
 	},
 
 	initNavFilter() {
@@ -515,7 +587,7 @@ return baseclass.extend({
 			} else {
 				const shouldBeOpen = this._openGroups && this._openGroups.has(group.getAttribute('data-nav-name'));
 				group.classList.toggle('is-open', Boolean(shouldBeOpen));
-				if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shouldBeOpen ? 'true' : 'false');
+				if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shouldBeOpen && !isRail() ? 'true' : 'false');
 			}
 
 			if (showGroup) visibleCount += Math.max(1, matchedChildren);

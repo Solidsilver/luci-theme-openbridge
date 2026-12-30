@@ -73,6 +73,7 @@
   /* ── Layout geometry & dense spacing scale ───────────────────────────── */
   --ob-topbar-height: 48px;
   --ob-sidebar-width: 248px;
+  --ob-rail-width: 52px;
   --ob-content-max-width: 1360px;
 
   --ob-space-1: 4px;

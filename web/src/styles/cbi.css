@@ -1135,6 +1135,22 @@ table table td,
     flex: 0 0 auto;
   }
 
+  /* Cells with line breaks hold running text, which flex would split into columns */
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td:has(> br) {
+    display: flow-root;
+  }
+
+  .table:is(
+    .cbi-section-table, .leases, .lases, .lases6, .assoclist,
+    :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
+  ) .td[data-title]:has(> br)::before {
+    float: left;
+    margin-right: 10px;
+  }
+
   .table:is(
     .cbi-section-table, .leases, .lases, .lases6, .assoclist,
     :has(> .tr > .td[data-title]), :has(> tbody > .tr > .td[data-title])
